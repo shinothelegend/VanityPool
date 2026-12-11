@@ -7,15 +7,15 @@ import { day, dayTime, usd } from "@/lib/format";
 
 export type DeathMark = { ts: number; label: string };
 
-const AMBER = "#cf8a12";
-const BLUE = "#4c8fd6";
+const AMBER = "var(--chart-amber)";
+const BLUE = "var(--chart-blue)";
 
 function DeathDot({ cx, cy }: { cx?: number; cy?: number }) {
   if (cx === undefined || cy === undefined) return null;
   return (
     <g>
-      <circle className="death-pulse" cx={cx} cy={cy} r={4} fill="#e5484d" />
-      <circle cx={cx} cy={cy} r={4} fill="#e5484d" stroke="#101113" strokeWidth={2} />
+      <circle className="death-pulse" cx={cx} cy={cy} r={4} fill="var(--c-death)" />
+      <circle cx={cx} cy={cy} r={5} fill="var(--c-death)" stroke="var(--c-panel)" strokeWidth={2.5} />
     </g>
   );
 }
@@ -59,16 +59,22 @@ export function EquityChart({
           </li>
         )}
       </ul>
-      <div className="h-72 w-full md:h-96" role="img" aria-label="Equity over time">
+      <div className="h-80 w-full md:h-[28rem]" role="img" aria-label="Equity over time">
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 300, height: 288 }}>
           <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+            <defs>
+              <linearGradient id="eqfill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stopColor="var(--chart-amber)" stopOpacity="0.32" />
+                <stop offset="1" stopColor="var(--chart-amber)" stopOpacity="0" />
+              </linearGradient>
+            </defs>
             <XAxis
               dataKey="ts"
               type="number"
               domain={["dataMin", "dataMax"]}
               tickFormatter={(ts: number) => day(ts).replace(/, \d{4}$/, "")}
-              tick={{ fill: "#a29e92", fontSize: 11 }}
-              stroke="#26272c"
+              tick={{ fill: "var(--c-muted)", fontSize: 14 }}
+              stroke="var(--c-line)"
               minTickGap={32}
             />
             <YAxis
@@ -77,25 +83,24 @@ export function EquityChart({
                 (max: number) => Math.ceil(Math.max(max, startEquity) * 1.01),
               ]}
               tickFormatter={(v: number) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : usd(v))}
-              tick={{ fill: "#a29e92", fontSize: 11 }}
+              tick={{ fill: "var(--c-muted)", fontSize: 14 }}
               stroke="transparent"
-              width={58}
+              width={64}
             />
-            <ReferenceLine y={startEquity} stroke="#6f6c63" strokeDasharray="2 4" />
+            <ReferenceLine y={startEquity} stroke="var(--c-faint)" strokeDasharray="3 6" />
             <Tooltip
-              cursor={{ stroke: "#6f6c63" }}
-              contentStyle={{ background: "#17181b", border: "1px solid #26272c", borderRadius: 4, fontSize: 12 }}
-              labelStyle={{ color: "#a29e92" }}
-              itemStyle={{ color: "#ece8dc", fontFamily: "var(--font-mono)" }}
+              cursor={{ stroke: "var(--c-faint)" }}
+              contentStyle={{ background: "var(--c-raise)", border: "1px solid var(--c-line)", borderRadius: 14, fontSize: 15, padding: "10px 14px" }}
+              labelStyle={{ color: "var(--c-muted)" }}
+              itemStyle={{ color: "var(--c-paper)", fontFamily: "var(--font-mono)" }}
               labelFormatter={(ts) => `${dayTime(Number(ts))} UTC`}
               formatter={(value, name) => [usd(Number(value)), name === "full" ? "Every pool" : "Survivors only"]}
             />
             <Area
               dataKey="full"
               stroke={AMBER}
-              strokeWidth={2}
-              fill={AMBER}
-              fillOpacity={0.08}
+              strokeWidth={3}
+              fill="url(#eqfill)"
               baseValue={startEquity}
               isAnimationActive={!reduced}
               animationDuration={400}
@@ -105,8 +110,8 @@ export function EquityChart({
               <Line
                 dataKey="survivors"
                 stroke={BLUE}
-                strokeWidth={2}
-                strokeDasharray="6 4"
+                strokeWidth={3}
+                strokeDasharray="7 5"
                 dot={false}
                 isAnimationActive={!reduced}
                 animationDuration={400}

@@ -30,8 +30,8 @@ function Spark({ points, dead }: { points: number[]; dead: boolean }) {
     })
     .join(" ");
   return (
-    <svg viewBox="0 0 60 24" className="h-6 w-full" aria-hidden>
-      <polyline points={line} fill="none" stroke={dead ? "#e5484d" : "#a29e92"} strokeWidth={1.5} />
+    <svg viewBox="0 0 60 24" className="h-7 w-full" aria-hidden>
+      <polyline points={line} fill="none" stroke={dead ? "var(--c-death)" : "var(--c-muted)"} strokeWidth={2} />
     </svg>
   );
 }
@@ -85,18 +85,18 @@ export function Runner({ id, config, expectedHash }: { id: string; config: Backt
   const candles = tiles.reduce((a, t) => a + t.candles, 0);
 
   return (
-    <div className="shell pt-10">
+    <div className="shell pt-10 md:pt-16">
       <p className="label">Backtest</p>
-      <h1 className="mt-2 font-display text-4xl md:text-5xl">
+      <h1 className="mt-3 font-display text-5xl leading-[1.02] md:text-7xl">
         {dexLabel(universe.dex)} pools born {day(Date.parse(universe.date) / 1000)}
       </h1>
-      <p className="mt-2 text-sm text-muted">
+      <p className="mt-4 text-lg text-muted">
         {universe.sample} pools · {universe.horizonDays} days each · {universe.timeframe} candles ·{" "}
         <Link href="/builder" className="link">change the rules</Link>
       </p>
 
       {expectedHash && result && (
-        <p role="status" className={`mt-4 border-l-2 pl-4 text-sm ${result.hash === expectedHash ? "border-amber" : "border-death"}`}>
+        <p role="status" className={`card mt-6 border-l-4 p-5 text-base ${result.hash === expectedHash ? "!border-l-amber" : "!border-l-death"}`}>
           {result.hash === expectedHash
             ? "Verified: this re-run produces the same hash that was anchored on devnet."
             : "This re-run does not match the anchored hash. The pool listing or candle history may have changed since."}
@@ -105,31 +105,31 @@ export function Runner({ id, config, expectedHash }: { id: string; config: Backt
 
       <div className="mt-8">
         {error ? (
-          <div className="panel p-6" role="alert">
-            <p className="font-display text-2xl">The run stopped</p>
-            <p className="mt-2 text-sm text-muted">{error}</p>
+          <div className="card p-6" role="alert">
+            <p className="font-display text-3xl">The run stopped</p>
+            <p className="mt-2 text-base text-muted">{error}</p>
             <button className="btn btn-primary mt-4" onClick={rerun}>Try again</button>
           </div>
         ) : result ? (
           <Results key={result.ranAt} result={result} onRerun={rerun} />
         ) : (
-          <div className="panel p-4 md:p-6" key={id}>
-            <p aria-live="polite" className="text-sm">{message}</p>
+          <div className="card wash p-5 md:p-9" key={id}>
+            <p aria-live="polite" className="text-lg">{message}</p>
             <p className="mt-3">
-              <span className="num text-4xl">{tiles.length}</span>
+              <span className="num text-5xl">{tiles.length}</span>
               <span className="num text-muted"> / {total || "…"} pools</span>
               <span className="num ml-6 text-muted">{count(candles)} candles</span>
               <span className="num ml-6 text-death">{tiles.filter((t) => t.dead).length} dead</span>
             </p>
-            <div className="mt-3 h-1 bg-raise" role="progressbar" aria-label="Pools loaded" aria-valuemin={0}
+            <div className="mt-5 h-2 overflow-hidden rounded-full bg-raise" role="progressbar" aria-label="Pools loaded" aria-valuemin={0}
               aria-valuemax={total || 1} aria-valuenow={tiles.length}>
-              <div className="h-full bg-amber transition-[width] duration-200"
+              <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--c-amber),#ff8a4c)] transition-[width] duration-200"
                 style={{ width: `${total ? (tiles.length / total) * 100 : 0}%` }} />
             </div>
-            <ul className="mt-5 grid grid-cols-3 gap-px bg-line sm:grid-cols-6 lg:grid-cols-10">
+            <ul className="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-10">
               {tiles.map((t) => (
-                <motion.li key={t.done} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-panel p-2">
-                  <p className={`truncate text-xs ${t.dead ? "text-death" : "text-muted"}`}>{t.symbol}</p>
+                <motion.li key={t.done} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-xl border border-line bg-raise/60 p-2.5">
+                  <p className={`truncate text-sm ${t.dead ? "text-death" : "text-muted"}`}>{t.symbol}</p>
                   <Spark points={t.spark} dead={t.dead} />
                 </motion.li>
               ))}

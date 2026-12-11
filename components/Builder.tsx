@@ -1,7 +1,6 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import {
   configSchema,
@@ -12,6 +11,7 @@ import {
   type BacktestConfig,
 } from "@/lib/config";
 import { count, usd } from "@/lib/format";
+import { useGo } from "./RouteTransition";
 import type { CohortPool } from "@/lib/types";
 
 type Strategy = BacktestConfig["strategy"];
@@ -46,8 +46,8 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
       <label htmlFor={id} className="label block">
         {label}
       </label>
-      <div className="mt-1.5">{children(id)}</div>
-      {hint && <p className="mt-1 text-xs text-faint">{hint}</p>}
+      <div className="mt-2">{children(id)}</div>
+      {hint && <p className="mt-1.5 text-sm text-faint">{hint}</p>}
     </div>
   );
 }
@@ -82,7 +82,7 @@ function OptionalPct({ label, value, fallback, onChange }: {
 }) {
   return (
     <div>
-      <label className="flex min-h-11 items-center gap-3 text-sm">
+      <label className="flex min-h-11 items-center gap-3 text-base">
         <input type="checkbox" className="size-5 accent-amber" checked={value !== null}
           onChange={(e) => onChange(e.target.checked ? fallback : null)} />
         {label}
@@ -94,13 +94,14 @@ function OptionalPct({ label, value, fallback, onChange }: {
 
 function Section({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="panel p-4 md:p-6">
-      <h2 className="flex items-baseline gap-3 font-display text-2xl">
-        <span className="num text-xs text-faint">{n}</span>
+    <motion.section className="card wash p-5 md:p-8" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}>
+      <h2 className="flex items-center gap-4 font-display text-3xl">
+        <span className="num grid size-9 place-items-center rounded-full border border-line text-base text-amber">{n}</span>
         {title}
       </h2>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">{children}</div>
-    </section>
+      <div className="mt-6 grid gap-5 sm:grid-cols-2">{children}</div>
+    </motion.section>
   );
 }
 
@@ -152,31 +153,36 @@ function CohortPreview({ config, valid }: { config: BacktestConfig; valid: boole
   const current = preview?.key === key ? preview : null;
 
   return (
-    <div className="panel p-4" aria-live="polite">
+    <div className="card p-5 md:p-6" aria-live="polite">
       <p className="label">Your sample, live from CoinGecko</p>
       {!valid ? (
-        <p className="mt-3 text-sm text-muted">Fix the settings to see the pools.</p>
+        <p className="mt-3 text-base text-muted">Fix the settings to see the pools.</p>
       ) : !current ? (
-        <p className="mt-3 text-sm text-muted">Listing pools…</p>
+        <p className="mt-3 text-base text-muted">Listing pools…</p>
       ) : current.error || !current.pools ? (
-        <p className="mt-3 text-sm text-death">{current.error ?? "No data."}</p>
+        <p className="mt-3 text-base text-death">{current.error ?? "No data."}</p>
       ) : current.pools.length === 0 ? (
-        <p className="mt-3 text-sm text-muted">No pools listed for that day. Try another date or DEX.</p>
+        <p className="mt-3 text-base text-muted">No pools listed for that day. Try another date or DEX.</p>
       ) : (
         <>
-          <p className="mt-3 text-sm">
-            <span className="num text-3xl">{current.pools.length}</span> pools,{" "}
+          <p className="mt-3 text-base">
+            <span className="num text-4xl">{current.pools.length}</span> pools,{" "}
             <span className="num text-death">{current.dead}</span> now hold under{" "}
             <span className="num">{usd(current.deadThresholdUsd ?? 0)}</span>
           </p>
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-raise" role="img"
+            aria-label={`${current.dead} of ${current.pools.length} pools are dead today`}>
+            <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,var(--c-death),color-mix(in_oklab,var(--c-death)_60%,var(--c-amber)))]"
+              initial={{ width: 0 }} animate={{ width: `${((current.dead ?? 0) / current.pools.length) * 100}%` }} transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }} />
+          </div>
           {current.pools.length < sample && (
-            <p className="mt-1 text-xs text-muted">
+            <p className="mt-2 text-sm text-muted">
               You asked for {sample}. CoinGecko lists only {current.pools.length} for this day.
             </p>
           )}
-          <ul className="mt-3 max-h-56 divide-y divide-line overflow-y-auto text-sm">
+          <ul className="mt-4 max-h-64 divide-y divide-line overflow-y-auto text-base">
             {current.pools.map((p) => (
-              <li key={p.address} className="flex justify-between gap-3 py-1.5">
+              <li key={p.address} className="flex justify-between gap-3 py-2">
                 <span className="truncate">{p.symbol}</span>
                 <span className={`num shrink-0 ${p.reserveUsd < (current.deadThresholdUsd ?? 0) ? "text-death" : "text-muted"}`}>
                   {usd(p.reserveUsd)} now
@@ -191,7 +197,7 @@ function CohortPreview({ config, valid }: { config: BacktestConfig; valid: boole
 }
 
 export function Builder() {
-  const router = useRouter();
+  const go = useGo();
   const [config, setConfig] = useState<BacktestConfig>(DEFAULT_CONFIG);
   const parsed = configSchema.safeParse(config);
   const issue = parsed.success ? null : parsed.error.issues[0];
@@ -204,22 +210,32 @@ export function Builder() {
     setConfig((c) => ({ ...c, strategy: { ...c.strategy, [key]: { ...c.strategy[key], ...patch } } }));
 
   return (
-    <div className="shell pt-10">
-      <h1 className="font-display text-4xl md:text-5xl">Build a backtest</h1>
-      <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Strategy presets">
+    <div className="shell pt-10 md:pt-16">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}>
+        <p className="label">Step 1 of 2</p>
+        <h1 className="mt-3 font-display text-5xl leading-[1.02] md:text-7xl">Build a backtest</h1>
+        <p className="mt-4 max-w-2xl text-lg text-muted">
+          Choose the pools by the day they were born, then the rules. Every pool in the cohort is replayed, the dead ones too.
+        </p>
+      </motion.div>
+      <div className="mt-8 grid gap-3 sm:grid-cols-3" role="group" aria-label="Strategy presets">
         {PRESETS.map((p) => {
           const active = JSON.stringify(p.strategy) === JSON.stringify(s);
           return (
             <button key={p.name} aria-pressed={active} onClick={() => setConfig((c) => ({ ...c, strategy: p.strategy }))}
-              className={`btn flex-col !items-start !gap-0 py-2 text-left ${active ? "!border-amber" : ""}`}>
-              {p.name}
-              <span className="text-xs font-normal text-muted">{p.note}</span>
+              className="group relative min-h-24 rounded-[20px] border border-line bg-panel/70 p-5 text-left backdrop-blur transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-muted">
+              {active && (
+                <motion.span layoutId="preset-ring" aria-hidden className="absolute inset-0 rounded-[20px] border-2 border-amber bg-amber/10 shadow-[0_0_40px_-12px_var(--c-amber)]"
+                  transition={{ type: "spring", stiffness: 380, damping: 34 }} />
+              )}
+              <span className="relative block font-display text-2xl">{p.name}</span>
+              <span className="relative mt-1 block text-base text-muted">{p.note}</span>
             </button>
           );
         })}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="grid gap-6">
           <Section n="01" title="Which pools">
             <Field label="DEX">
@@ -308,13 +324,13 @@ export function Builder() {
         </div>
 
         <aside className="grid content-start gap-4 lg:sticky lg:top-4 lg:self-start">
-          <div className="panel p-4">
+          <div className="card wash p-5 md:p-6">
             <p className="label">The rules</p>
             <motion.ul layout className="mt-3 flex flex-wrap gap-2">
               <AnimatePresence mode="popLayout">
                 {rules(config).map((r) => (
                   <motion.li key={r} layout initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0 }} className="border border-line bg-raise px-2.5 py-1 text-xs">
+                    exit={{ opacity: 0 }} className="rounded-full border border-line bg-raise px-3.5 py-1.5 text-sm">
                     {r}
                   </motion.li>
                 ))}
@@ -322,10 +338,10 @@ export function Builder() {
             </motion.ul>
             {issueText && <p role="alert" className="mt-3 text-sm text-death">{issueText}</p>}
             <button className="btn btn-primary mt-4 w-full" disabled={!parsed.success}
-              onClick={() => router.push(`/backtest/${encodeConfig(config)}`)}>
-              Run backtest
+              onClick={() => go(`/backtest/${encodeConfig(config)}`)}>
+              Run backtest <span className="arrow">→</span>
             </button>
-            <p className="mt-2 text-xs text-faint">
+            <p className="mt-3 text-sm text-faint">
               Takes about {count(Math.ceil((Math.min(u.sample, 150) * 1.3 + 12) * 0.15))} seconds on a cold cache.
             </p>
           </div>

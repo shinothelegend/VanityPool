@@ -18,8 +18,8 @@ function TokenCard({ grave, info }: { grave: Grave; info: Info | null }) {
   const site = info?.websites?.find((w) => w.startsWith("https://"));
   const handle = info?.twitter_handle?.match(/^\w{1,15}$/)?.[0];
   return (
-    <div className="panel mt-4 p-4" aria-live="polite">
-      <p className="font-display text-2xl">{info?.name ?? grave.symbol}</p>
+    <div className="card wash mt-4 p-5 md:p-6" aria-live="polite">
+      <p className="font-display text-3xl">{info?.name ?? grave.symbol}</p>
       <p className="num mt-1 break-all text-xs text-faint">Pool {grave.address}</p>
       <p className="mt-3 text-sm">
         {grave.kind === "silent" ? "Stopped trading inside the test window" : "Traded on, but is drained today"}
@@ -63,21 +63,21 @@ export function Graveyard({ graves, sampled }: { graves: Grave[]; sampled: numbe
 
   return (
     <section aria-labelledby="graveyard">
-      <h2 id="graveyard" className="font-display text-3xl">The graveyard</h2>
-      <p className="mt-1 text-sm text-muted">
+      <h2 id="graveyard" className="font-display text-4xl md:text-5xl">The graveyard</h2>
+      <p className="mt-2 text-lg text-muted">
         <span className="num text-death">{count(graves.length)}</span> of <span className="num">{count(sampled)}</span> pools
         died. Your rules held <span className="num">{held.length}</span> of them.
       </p>
       {graves.length === 0 ? (
-        <p className="panel mt-4 p-4 text-sm text-muted">No pool in this sample died. Try an older cohort date.</p>
+        <p className="card mt-4 p-5 text-base text-muted">No pool in this sample died. Try an older cohort date.</p>
       ) : (
-        <motion.ul className="mt-4 grid grid-cols-2 gap-px bg-line sm:grid-cols-4 lg:grid-cols-6" initial="hidden"
+        <motion.ul className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-6" initial="hidden"
           whileInView="shown" viewport={{ once: true, amount: 0.05 }} transition={{ staggerChildren: 0.01 }}>
           {graves.map((g) => (
             <motion.li key={g.address} variants={{ hidden: { opacity: 0, y: -6 }, shown: { opacity: 1, y: 0 } }}
-              className="bg-ink">
+              className="">
               <button onClick={() => open(g)} aria-pressed={selected?.address === g.address}
-                className={`flex h-full min-h-20 w-full flex-col items-start gap-1 p-3 text-left hover:bg-raise ${g.traded ? "border-t-2 border-death" : "border-t-2 border-transparent"}`}>
+                className={`flex h-full min-h-24 w-full flex-col items-start gap-1 rounded-2xl border bg-panel/70 p-4 text-left transition-[transform,background,border-color] duration-200 hover:-translate-y-0.5 hover:bg-raise aria-pressed:border-amber ${g.traded ? "border-death/60" : "border-line"}`}>
                 <span className="w-full truncate text-sm">
                   <span className="text-death" aria-hidden>† </span>
                   {g.symbol}

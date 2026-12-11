@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { AnchorPanel } from "./AnchorPanel";
+import { CohortMap } from "./CohortMap";
 import { CountUp } from "./CountUp";
 import { EquityChart } from "./EquityChart";
 import { Graveyard } from "./Graveyard";
@@ -30,22 +31,22 @@ function Trades({ trades }: { trades: Trade[] }) {
     <section aria-labelledby="trades">
       <h2 id="trades" className="font-display text-3xl">Trades</h2>
       {trades.length === 0 ? (
-        <p className="panel mt-4 p-4 text-sm text-muted">
+        <p className="card mt-4 p-5 text-base text-muted">
           No pool met the entry rules. Lower the volume or age minimum, or change the trigger.
         </p>
       ) : (
         <>
-          <div className="panel mt-4 overflow-x-auto">
-            <table className="w-full min-w-[640px] text-sm">
+          <div className="card mt-5 overflow-x-auto">
+            <table className="w-full min-w-[680px] text-base">
               <thead>
-                <tr className="label border-b border-line text-left [&>th]:px-3 [&>th]:py-2 [&>th]:font-normal">
+                <tr className="label border-b border-line text-left [&>th]:px-4 [&>th]:py-3.5 [&>th]:font-medium">
                   <th>Pool</th><th>Bought (UTC)</th><th>Held</th><th>Exit</th>
                   <th className="!text-right">Size</th><th className="!text-right">Costs</th><th className="!text-right">Net</th>
                 </tr>
               </thead>
               <tbody>
                 {shown.map((t) => (
-                  <tr key={`${t.pool}-${t.entryTs}`} className="border-b border-line last:border-0 [&>td]:px-3 [&>td]:py-2">
+                  <tr key={`${t.pool}-${t.entryTs}`} className="border-b border-line transition-colors last:border-0 hover:bg-raise/60 [&>td]:px-4 [&>td]:py-3">
                     <td className="max-w-40 truncate">
                       <a className="link max-sm:inline-flex max-sm:min-h-11 max-sm:items-center" href={`https://www.geckoterminal.com/solana/pools/${t.pool}`} target="_blank" rel="noopener noreferrer">
                         {t.symbol}
@@ -53,7 +54,7 @@ function Trades({ trades }: { trades: Trade[] }) {
                     </td>
                     <td className="num text-muted">{dayTime(t.entryTs)}</td>
                     <td className="num text-muted">{duration(t.exitTs - t.entryTs)}</td>
-                    <td className={t.outcome === "death" ? "text-death" : ""}>{OUTCOME[t.outcome]}</td>
+                    <td>{t.outcome === "death" ? <span className="delta delta-down">{OUTCOME[t.outcome]}</span> : OUTCOME[t.outcome]}</td>
                     <td className="num text-right">{usd(t.sizeUsd)}</td>
                     <td className="num text-right text-muted">{usd(t.costUsd)}</td>
                     <td className="num text-right">{signedPct(t.pnlPct, 1)}</td>
@@ -63,7 +64,7 @@ function Trades({ trades }: { trades: Trade[] }) {
             </table>
           </div>
           {trades.length > 12 && (
-            <button className="btn mt-3" onClick={() => setAll((v) => !v)}>
+            <button className="btn mt-4" onClick={() => setAll((v) => !v)}>
               {all ? "Show fewer" : `Show all ${trades.length} trades`}
             </button>
           )}
@@ -108,15 +109,15 @@ export function Results({ result, onRerun }: { result: BacktestResult; onRerun: 
   ].filter((w): w is string => Boolean(w));
 
   return (
-    <motion.div className="grid grid-cols-[minmax(0,1fr)] gap-10"initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <section className="panel p-4 md:p-8">
+    <motion.div className="grid grid-cols-[minmax(0,1fr)] gap-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+      <section className="card wash p-5 md:p-9" style={{ ["--wash-a" as string]: "var(--glow-a)", ["--wash-b" as string]: "var(--glow-b)" }}>
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
             <p className="label">Return on every sampled pool</p>
             <p className="mt-2 text-5xl text-amber md:text-7xl">
               <CountUp value={full.totalReturnPct} format={signedPct} />
             </p>
-            <p className="num mt-2 text-sm text-muted">
+            <p className="num mt-3 text-base text-muted">
               {usd(full.startEquity)} → {usd(full.endEquity)}
             </p>
           </div>
@@ -127,29 +128,30 @@ export function Results({ result, onRerun }: { result: BacktestResult; onRerun: 
                 <p className="mt-2 text-5xl text-survivor md:text-7xl">
                   <CountUp value={survivors.totalReturnPct} format={signedPct} />
                 </p>
-                <p className="num mt-2 text-sm text-muted">
+                <p className="num mt-3 text-base text-muted">
                   {count(survivors.poolsTraded)} trades, against {count(full.trades.length)} on every pool
                 </p>
-                <p className="mt-1 text-sm text-muted">
+                <p className="mt-1 text-base text-muted">
                   Leaving out the dead {gap >= 0 ? "flatters" : "understates"} this strategy by{" "}
                   <span className="num text-paper">{Math.abs(gap).toFixed(2)}</span> points.
                 </p>
               </>
             ) : (
-              <p className="mt-3 max-w-xs text-sm text-muted">
+              <p className="mt-3 max-w-xs text-base text-muted">
                 A normal backtester samples pools that still exist. See what it would have told you.
               </p>
             )}
-            <button className="btn mt-3" aria-pressed={overlay} onClick={() => setOverlay((v) => !v)}>
-              {overlay ? "Hide survivors-only" : "Show survivors-only"}
-            </button>
+            <div className="seg mt-5" role="group" aria-label="Which pools the chart shows">
+              <button aria-pressed={!overlay} onClick={() => setOverlay(false)}>Every pool</button>
+              <button aria-pressed={overlay} onClick={() => setOverlay(true)}>Show survivors-only</button>
+            </div>
           </div>
         </div>
         <div className="mt-8">
           <EquityChart full={full.equityCurve} survivors={overlay ? survivors.equityCurve : undefined}
             startEquity={full.startEquity} deaths={deaths} />
         </div>
-        <p className="num mt-4 text-xs leading-relaxed text-muted">
+        <p className="num mt-6 text-sm leading-relaxed text-muted">
           Fee {costs.poolFeeBps} bps · slippage {costs.slippageBps} bps · price impact on · max {sizing.maxVolumePct}% of candle
           volume · min 24h volume {usd(entry.minVolume24hUsd)} · written off after {SILENCE_SECONDS / 3600}h without a trade ·{" "}
           {coverage.dead} of {coverage.sampled} pools dead
@@ -158,7 +160,7 @@ export function Results({ result, onRerun }: { result: BacktestResult; onRerun: 
       </section>
 
       {warnings.length > 0 && (
-        <ul className="grid gap-2 border-l-2 border-amber pl-4 text-sm">
+        <ul className="card grid gap-3 border-l-4 !border-l-amber p-5 text-base md:p-6">
           {warnings.map((w) => <li key={w}>{w}</li>)}
           <li className="text-muted">
             Pools CoinGecko no longer lists cannot be sampled, so real losses may be worse than shown.
@@ -166,15 +168,31 @@ export function Results({ result, onRerun }: { result: BacktestResult; onRerun: 
         </ul>
       )}
 
+      {result.cohort?.length > 0 && (
+        <section className="card wash grid gap-8 p-5 md:p-9 lg:grid-cols-[0.8fr_1.2fr]" aria-labelledby="cohort"
+          style={{ ["--wash-a" as string]: "var(--glow-b)" }}>
+          <div>
+            <p className="label">Your cohort</p>
+            <h2 id="cohort" className="mt-3 font-display text-4xl leading-tight md:text-5xl">
+              {count(coverage.dead)} of {count(coverage.sampled)} pools died.
+            </h2>
+            <p className="mt-4 text-lg text-muted">
+              Each tile is one pool, in the order it was born. Rings mark the pools your rules actually bought.
+            </p>
+          </div>
+          <CohortMap tiles={result.cohort} columns={result.cohort.length > 60 ? 10 : 8} startEquity={full.startEquity} />
+        </section>
+      )}
+
       <section aria-label="Metrics">
-        <dl className="grid grid-cols-2 border-l border-t border-line md:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
           {metrics.map((m) => (
-            <div key={m.label} className="border-b border-r border-line p-4">
+            <div key={m.label} className="card p-5 md:p-6">
               <dt className="label">{m.label}</dt>
-              <dd className="mt-2 text-2xl">
+              <dd className="mt-3 text-3xl">
                 {m.value === null ? <span className="num text-faint">—</span> : <CountUp value={m.value} format={m.format} />}
               </dd>
-              {m.note && <dd className="mt-1 text-xs text-faint">{m.note}</dd>}
+              {m.note && <dd className="mt-2 text-sm text-faint">{m.note}</dd>}
             </div>
           ))}
         </dl>
@@ -184,7 +202,7 @@ export function Results({ result, onRerun }: { result: BacktestResult; onRerun: 
       <Graveyard graves={result.graveyard} sampled={coverage.sampled} />
       <AnchorPanel result={result} />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-base text-muted">
         <p>
           Run {result.ranAt.slice(0, 16).replace("T", " ")} UTC · {count(coverage.candles)} candles ·{" "}
           {coverage.apiCalls} CoinGecko requests
