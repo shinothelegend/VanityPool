@@ -27,6 +27,16 @@ export type Grave = {
   traded: boolean;
 };
 
+/** One sampled pool as it shows on the cohort map, in birth order. Not part of the result hash. */
+export type CohortTile = {
+  address: string;
+  dead: boolean;
+  /** How a dead pool died; null for survivors. */
+  kind: "silent" | "drained" | null;
+  /** The strategy's profit or loss on this pool in USD, or null when it never traded it. */
+  pnlUsd: number | null;
+};
+
 export type BacktestResult = {
   config: BacktestConfig;
   ranAt: string;
@@ -37,6 +47,7 @@ export type BacktestResult = {
   full: Metrics;
   survivors: Omit<Metrics, "trades" | "equityCurve"> & { equityCurve: EquityPoint[] };
   graveyard: Grave[];
+  cohort: CohortTile[];
   coverage: {
     sampled: number;
     requested: number;

@@ -6,7 +6,7 @@ import type { PoolSeries } from "./engine/types";
 import { canonical, sha256 } from "./hash";
 import { formatMemo } from "./memo";
 import { fetchLastActiveDay, fetchWindow } from "./ohlcv";
-import type { BacktestEvent, BacktestResult, CohortPool, Grave } from "./types";
+import type { BacktestEvent, BacktestResult, CohortPool, CohortTile, Grave } from "./types";
 import { discoverCohort } from "./universe";
 
 /** A pool holding less than this today counts as dead: a normal backtester would not find it. */
@@ -124,6 +124,19 @@ export async function runBacktest(
     })
     .sort((a, b) => a.impactOnEquityPct - b.impactOnEquityPct || (a.diedTs ?? 0) - (b.diedTs ?? 0));
 
+  const cohortTiles: CohortTile[] = [...loaded]
+    .sort((a, b) => a.series.createdTs - b.series.createdTs || (a.pool.address < b.pool.address ? -1 : 1))
+    .map(({ pool, silent }) => {
+      const own = full.trades.filter((t) => t.pool === pool.address);
+      const isDead = deadSet.has(pool.address);
+      return {
+        address: pool.address,
+        dead: isDead,
+        kind: isDead ? (silent ? ("silent" as const) : ("drained" as const)) : null,
+        pnlUsd: own.length ? own.reduce((a, t) => a + t.pnlUsd, 0) : null,
+      };
+    });
+
   // The hash covers only what a later re-run must reproduce. Which pools are
   // dead "today" changes over time, so the survivor split is left out of it.
   const hash = sha256(
@@ -157,6 +170,7 @@ export async function runBacktest(
     full,
     survivors,
     graveyard,
+    cohort: cohortTiles,
     coverage: {
       sampled: loaded.length,
       requested: universe.sample,

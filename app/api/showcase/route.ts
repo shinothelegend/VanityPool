@@ -22,6 +22,7 @@ async function build() {
     survivorReturnPct: result.survivors.totalReturnPct,
     trades: result.full.trades.length,
     survivorTrades: result.survivors.poolsTraded,
+    cohort: result.cohort,
     full: thin(result.full.equityCurve),
     survivors: thin(result.survivors.equityCurve),
   };
