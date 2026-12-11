@@ -1,0 +1,128 @@
+import "server-only";
+import {
+  clusterApiUrl,
+  ComputeBudgetProgram,
+  Connection,
+  Keypair,
+  LAMPORTS_PER_SOL,
+  PublicKey,
+  Transaction,
+  TransactionInstruction,
+} from "@solana/web3.js";
+import bs58 from "bs58";
+import { parseMemo, type MemoFields } from "./memo";
+
+const MEMO_PROGRAM_ID = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
+/** Devnet only: this app has no way to point at mainnet. */
+const connection = () => {
+  const url = process.env.SOLANA_RPC_URL || clusterApiUrl("devnet");
+  return new Connection(url, "confirmed");
+};
+
+export const explorerUrl = (signature: string) => `https://explorer.solana.com/tx/${signature}?cluster=devnet`;
+
+export class SolanaError extends Error {}
+
+function keypair(): Keypair {
+  const secret = process.env.SOLANA_ANCHOR_KEYPAIR;
+  if (!secret) throw new SolanaError("No anchor keypair. Run `npm run keypair`, then restart.");
+  return Keypair.fromSecretKey(bs58.decode(secret));
+}
+
+/** Devnet genesis hash. Checked before signing, whatever the RPC URL says. */
+const DEVNET_GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+
+async function assertDevnet(conn: Connection) {
+  if ((await conn.getGenesisHash()) !== DEVNET_GENESIS) {
+    throw new SolanaError("SOLANA_RPC_URL is not a devnet endpoint. Refusing to sign.");
+  }
+}
+
+export async function sendMemo(memo: string): Promise<{ signature: string; signer: string }> {
+  const conn = connection();
+  const payer = keypair();
+  await assertDevnet(conn);
+
+  if ((await conn.getBalance(payer.publicKey)) < 0.001 * LAMPORTS_PER_SOL) {
+    try {
+      const drop = await conn.requestAirdrop(payer.publicKey, LAMPORTS_PER_SOL);
+      await conn.confirmTransaction({ signature: drop, ...(await conn.getLatestBlockhash()) }, "confirmed");
+    } catch {
+      throw new SolanaError(
+        `The devnet faucet refused an airdrop. Send test SOL to ${payer.publicKey.toBase58()} at faucet.solana.com and retry.`,
+      );
+    }
+  }
+
+  const latest = await conn.getLatestBlockhash();
+  const tx = new Transaction({ feePayer: payer.publicKey, ...latest }).add(
+    ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 5_000 }),
+    new TransactionInstruction({
+      programId: MEMO_PROGRAM_ID,
+      keys: [{ pubkey: payer.publicKey, isSigner: true, isWritable: true }],
+      data: Buffer.from(memo, "utf8"),
+    }),
+  );
+  tx.sign(payer);
+  const signature = await conn.sendRawTransaction(tx.serialize());
+  const { value } = await conn.confirmTransaction({ signature, ...latest }, "confirmed");
+  if (value.err) throw new SolanaError("Devnet rejected the transaction.");
+  return { signature, signer: payer.publicKey.toBase58() };
+}
+
+export type Anchor = {
+  signature: string;
+  explorerUrl: string;
+  blockTime: number | null;
+  signer: string;
+  memo: string;
+  fields: MemoFields;
+};
+
+const verified = new Map<string, Anchor>();
+
+/** Reads a memo back from the chain and checks that our key signed it. */
+export async function readAnchor(signature: string): Promise<Anchor | null> {
+  const hit = verified.get(signature);
+  if (hit) return hit;
+
+  const signer = keypair().publicKey.toBase58();
+  const tx = await connection().getParsedTransaction(signature, {
+    maxSupportedTransactionVersion: 0,
+    commitment: "confirmed",
+  });
+  if (!tx || tx.meta?.err) return null;
+  if (!tx.transaction.message.accountKeys.some((k) => k.signer && k.pubkey.toBase58() === signer)) return null;
+
+  for (const instruction of tx.transaction.message.instructions) {
+    if (!instruction.programId.equals(MEMO_PROGRAM_ID) || !("parsed" in instruction)) continue;
+    const memo = String(instruction.parsed);
+    const fields = parseMemo(memo);
+    if (!fields) continue;
+    const anchor = {
+      signature,
+      explorerUrl: explorerUrl(signature),
+      blockTime: tx.blockTime ?? null,
+      signer,
+      memo,
+      fields,
+    };
+    verified.set(signature, anchor);
+    return anchor;
+  }
+  return null;
+}
+
+/** The chain is the database: recent anchors are our key's own transactions. */
+export async function listAnchors(limit = 12): Promise<{ signer: string; anchors: Anchor[] }> {
+  const { publicKey } = keypair();
+  const signatures = await connection().getSignaturesForAddress(publicKey, { limit: 30 });
+  const anchors: Anchor[] = [];
+  for (const entry of signatures) {
+    if (anchors.length >= limit) break;
+    if (entry.err || !entry.memo?.includes("VP1|")) continue;
+    const anchor = await readAnchor(entry.signature);
+    if (anchor) anchors.push(anchor);
+  }
+  return { signer: publicKey.toBase58(), anchors };
+}
