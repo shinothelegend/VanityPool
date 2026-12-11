@@ -3,8 +3,8 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { usePipHint } from "./PipGuide";
-import { Pip } from "./Pip";
+import { useDexHint } from "./DexGuide";
+import { Dex } from "./Dex";
 import { Results } from "./Results";
 import { dexLabel, type BacktestConfig } from "@/lib/config";
 import { count, day } from "@/lib/format";
@@ -86,7 +86,7 @@ export function Runner({ id, config, expectedHash }: { id: string; config: Backt
   const { universe } = config;
   const candles = tiles.reduce((a, t) => a + t.candles, 0);
   const verified = expectedHash && result ? result.hash === expectedHash : null;
-  usePipHint(
+  useDexHint(
     error
       ? "That run stopped. Press Try again; if CoinGecko is rate limiting, wait a minute first."
       : verified === null
@@ -100,8 +100,8 @@ export function Runner({ id, config, expectedHash }: { id: string; config: Backt
   return (
     <div className="shell pt-10 md:pt-16">
       <p className="label">Backtest</p>
-      <h1 className="mt-3 font-display text-5xl leading-[1.02] md:text-7xl">
-        {dexLabel(universe.dex)} pools born {day(Date.parse(universe.date) / 1000)}
+      <h1 className="mt-3 font-display text-4xl leading-[1.15] md:text-6xl">
+        {dexLabel(universe.dex)} pools born <span className="accent">{day(Date.parse(universe.date) / 1000)}</span>
       </h1>
       <p className="mt-4 text-lg text-muted">
         {universe.sample} pools · {universe.horizonDays} days each · {universe.timeframe} candles ·{" "}
@@ -110,7 +110,7 @@ export function Runner({ id, config, expectedHash }: { id: string; config: Backt
 
       {expectedHash && result && (
         <p role="status" className={`card mt-6 flex items-center gap-4 border-l-4 p-4 text-base md:p-5 ${result.hash === expectedHash ? "!border-l-survivor" : "!border-l-death"}`}>
-          <Pip mood={result.hash === expectedHash ? "happy" : "uneasy"} size={56} />
+          <Dex mood={result.hash === expectedHash ? "happy" : "uneasy"} size={56} />
           <span>
             {result.hash === expectedHash
               ? "Verified: this re-run produces the same hash that was anchored on devnet."
@@ -122,7 +122,7 @@ export function Runner({ id, config, expectedHash }: { id: string; config: Backt
       <div className="mt-8">
         {error ? (
           <div className="card flex flex-wrap items-center gap-6 p-6 md:p-8" role="alert">
-            <Pip mood="uneasy" size={110} />
+            <Dex mood="uneasy" size={110} />
             <div className="min-w-0 flex-1">
               <p className="font-display text-3xl">The run stopped</p>
               <p className="mt-2 text-base text-muted">{error}</p>
@@ -134,7 +134,7 @@ export function Runner({ id, config, expectedHash }: { id: string; config: Backt
         ) : (
           <div className="card wash relative p-5 md:p-9" key={id}>
             <div aria-hidden className="absolute right-5 top-4 hidden sm:block md:right-9 md:top-6">
-              <Pip mood="thinking" size={92} />
+              <Dex mood="thinking" size={92} />
             </div>
             <p aria-live="polite" className="max-w-[calc(100%-7rem)] text-lg">{message}</p>
             <p className="mt-3">

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CohortMap } from "./CohortMap";
 import { CountUp } from "./CountUp";
-import { Pip, type PipMood } from "./Pip";
+import { Dex, type DexMood } from "./Dex";
 import { Reveal } from "./Reveal";
 import { dexLabel, type BacktestConfig } from "@/lib/config";
 import type { EquityPoint } from "@/lib/engine/types";
@@ -34,7 +34,7 @@ function Headline() {
   const reduced = useReducedMotion();
   const words = ["Your", "backtest", "only", "met", "the", "pools", "that"];
   return (
-    <h1 className="font-display text-[clamp(3.1rem,7.4vw,6.2rem)] leading-[0.96] tracking-[-0.01em]">
+    <h1 className="font-display text-[clamp(1.9rem,4.1vw,3.6rem)] leading-[1.14]">
       {words.map((w, i) => (
         <span key={w + i} className="inline-block overflow-hidden pb-[0.14em] align-bottom">
           <motion.span className="inline-block" initial={reduced ? false : { y: "115%" }} animate={{ y: 0 }}
@@ -43,8 +43,8 @@ function Headline() {
           </motion.span>
         </span>
       ))}
-      <span className="inline-block overflow-hidden pb-[0.14em] align-bottom">
-        <motion.span className="gradient-text inline-block italic" initial={reduced ? false : { y: "115%" }} animate={{ y: 0 }}
+      <span className="-mt-[0.3em] inline-block overflow-hidden pb-[0.1em] pt-[0.3em] align-bottom">
+        <motion.span className="accent inline-block" initial={reduced ? false : { y: "115%" }} animate={{ y: 0 }}
           transition={{ duration: 1, delay: 0.1 + words.length * 0.07, ease }}>
           survived.
         </motion.span>
@@ -53,10 +53,10 @@ function Headline() {
   );
 }
 
-/** The hero's right side: Pip, and one compact card with the two numbers. No grid, nothing competing with the headline. */
+/** The hero's right side: Dex, and one compact card with the two numbers. No grid, nothing competing with the headline. */
 function HeroStage({ data, error, onRetry }: { data: Showcase | null; error: string | null; onRetry: () => void }) {
   const reduced = useReducedMotion();
-  const mood: PipMood = error ? "uneasy" : data ? "curious" : "thinking";
+  const mood: DexMood = error ? "uneasy" : data ? "curious" : "thinking";
 
   return (
     <div className="relative mx-auto w-full max-w-[36rem] sm:min-h-[31rem]">
@@ -66,8 +66,9 @@ function HeroStage({ data, error, onRetry }: { data: Showcase | null; error: str
         style={{ background: "radial-gradient(closest-side, color-mix(in oklab, var(--c-survivor) 15%, transparent), transparent 72%)" }}
       />
 
+      <div data-tilt className="sm:absolute sm:right-0 sm:top-0 sm:w-[20rem]">
       <motion.div
-        className="card wash relative p-5 sm:absolute sm:right-0 sm:top-0 sm:w-[20rem] sm:p-6"
+        className="card wash relative p-5 sm:p-6"
         initial={reduced ? false : { opacity: 0, y: 28 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.9, delay: 0.4, ease }}
@@ -109,6 +110,7 @@ function HeroStage({ data, error, onRetry }: { data: Showcase | null; error: str
           </>
         )}
       </motion.div>
+      </div>
 
       <div className="mt-8 flex items-end gap-3 sm:mt-0 sm:contents">
         <motion.div
@@ -117,7 +119,7 @@ function HeroStage({ data, error, onRetry }: { data: Showcase | null; error: str
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.7, ease }}
         >
-          <Pip mood={mood} size={196} follow wave={mood === "curious"} title="Pip, the VanityPool guide" />
+          <Dex mood={mood} size={248} follow wave={mood === "curious"} title="Dex, the VanityPool guide" className="max-sm:!size-[168px]" />
         </motion.div>
         {data && (
           <motion.p
@@ -127,7 +129,7 @@ function HeroStage({ data, error, onRetry }: { data: Showcase | null; error: str
             className="card relative mb-24 max-w-[15rem] px-4 py-3 text-base leading-snug sm:absolute sm:left-0 sm:top-[7.5rem] sm:mb-0 sm:w-[13rem]">
             Survivors only said <b className="num font-medium text-survivor">{signedPct(data.survivorReturnPct)}</b>. Everyone said{" "}
             <b className="num font-medium text-amber">{signedPct(data.fullReturnPct)}</b>.
-            <span aria-hidden className="absolute -left-2 bottom-7 size-4 rotate-45 border-b border-l border-line bg-panel sm:-bottom-2 sm:left-10 sm:border-l-0 sm:border-r" />
+            <span aria-hidden className="absolute -left-2 bottom-7 size-4 rotate-45 border-b border-l border-[var(--glass-edge)] bg-[color-mix(in_oklab,var(--c-panel)_82%,transparent)] sm:-bottom-2 sm:left-10 sm:border-l-0 sm:border-r" />
           </motion.p>
         )}
       </div>
@@ -135,15 +137,15 @@ function HeroStage({ data, error, onRetry }: { data: Showcase | null; error: str
   );
 }
 
-/** The cohort map gets its own section, with room to breathe and a plain explanation. Pip peeks over the edge. */
+/** The cohort map gets its own section, with room to breathe and a plain explanation. Dex peeks over the edge. */
 function CohortSection({ data }: { data: Showcase }) {
   const dead = data.coverage.dead;
   return (
     <section className="shell mt-28 grid items-center gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16" aria-labelledby="cohort-title">
       <Reveal>
         <p className="label">The cohort</p>
-        <h2 id="cohort-title" className="mt-4 font-display text-5xl leading-[1.02] md:text-6xl">
-          {count(data.coverage.sampled)} pools were born that day. {count(dead)} are gone.
+        <h2 id="cohort-title" className="mt-4 font-display text-3xl leading-[1.2] md:text-5xl">
+          {count(data.coverage.sampled)} pools were born that day. {count(dead)} are <span className="accent">gone.</span>
         </h2>
         <p className="mt-6 max-w-md text-lg text-muted">
           Each tile is one real pool, in the order it was born. A normal backtest would only ever see the green ones.
@@ -152,7 +154,7 @@ function CohortSection({ data }: { data: Showcase }) {
       <Reveal delay={0.1}>
         <div className="relative pt-[5.6rem]">
           <div aria-hidden className="pointer-events-none absolute right-8 top-0 h-[5.9rem] overflow-hidden sm:right-12">
-            <Pip mood="curious" size={120} follow />
+            <Dex mood="curious" size={120} follow />
           </div>
           <div className="card relative z-10 p-5 sm:p-8">
             <CohortMap tiles={data.cohort} />
@@ -392,7 +394,7 @@ export function Landing() {
       {data && (
         <Reveal>
           <section className="shell mt-6 lg:mt-2" aria-label="This example in numbers">
-            <dl className="grid grid-cols-2 overflow-hidden rounded-[22px] border border-line bg-panel/60 backdrop-blur md:grid-cols-4">
+            <dl className="grid grid-cols-2 glass overflow-hidden md:grid-cols-4">
               {stats.map((s, i) => (
                 <div key={s.label} className={`p-5 md:p-7 ${i % 2 === 0 ? "border-r" : ""} ${i < 2 ? "border-b md:border-b-0" : ""} ${i === 1 ? "md:border-r" : ""} border-line`}>
                   <dd className="text-3xl md:text-4xl"><CountUp value={s.value} format={(v) => count(Math.round(v))} /></dd>
@@ -411,9 +413,9 @@ export function Landing() {
         <section className="shell mt-28 grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <Reveal>
             <p className="label">Same rules, two samples</p>
-            <h2 className="mt-4 font-display text-5xl leading-[1.02] md:text-6xl">
-              Survivors only said <span className="text-survivor">{signedPct(data.survivorReturnPct)}</span>. The whole cohort said{" "}
-              <span className="text-amber">{signedPct(data.fullReturnPct)}</span>.
+            <h2 className="mt-4 font-display text-3xl leading-[1.2] md:text-5xl">
+              Survivors only said <span className="accent-num text-survivor">{signedPct(data.survivorReturnPct)}</span>. The whole cohort said{" "}
+              <span className="accent-num text-amber">{signedPct(data.fullReturnPct)}</span>.
             </h2>
             <p className="mt-6 max-w-md text-lg text-muted">
               Buying each pool in its first hours is where dead pools hurt most. Slower rules show a smaller gap, and the builder lets you try them.
@@ -434,7 +436,7 @@ export function Landing() {
       <section className="shell mt-28">
         <Reveal>
           <p className="label">How it stays honest</p>
-          <h2 className="mt-4 max-w-3xl font-display text-5xl leading-[1.02] md:text-6xl">Three rules the engine never breaks.</h2>
+          <h2 className="mt-4 max-w-3xl font-display text-3xl leading-[1.2] md:text-5xl">Three rules the engine <span className="accent">never breaks.</span></h2>
         </Reveal>
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {RULES.map((r, i) => (
@@ -454,7 +456,7 @@ export function Landing() {
       <section className="shell mt-28 grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
         <Reveal>
           <p className="label">Checkable later</p>
-          <h2 className="mt-4 font-display text-5xl leading-[1.02] md:text-6xl">Write the result down where nobody can edit it.</h2>
+          <h2 className="mt-4 font-display text-3xl leading-[1.2] md:text-5xl">Write the result down where nobody can <span className="accent">edit it.</span></h2>
           <ol className="mt-8 space-y-4 text-lg">
             {[
               ["Anchor", "The result hash and the settings go to Solana devnet as one memo."],
@@ -480,10 +482,10 @@ export function Landing() {
             <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_90%_at_15%_110%,var(--glow-a),transparent),radial-gradient(60%_90%_at_90%_-10%,var(--glow-b),transparent)]" />
             <div className="relative">
               <div className="mb-4 flex justify-center">
-                <Pip mood="happy" size={104} wave />
+                <Dex mood="happy" size={104} wave />
               </div>
-              <h2 className="mx-auto max-w-3xl font-display text-5xl leading-[1.02] md:text-7xl">
-                Run your own rules on <span className="gradient-text italic">all of them.</span>
+              <h2 className="mx-auto max-w-3xl font-display text-4xl leading-[1.15] md:text-6xl">
+                Run your own rules on <span className="accent">all of them.</span>
               </h2>
               <p className="mx-auto mt-6 max-w-xl text-lg text-muted">
                 Pick a DEX and a day, set the rules, and watch every pool load from CoinGecko, the dead ones included.

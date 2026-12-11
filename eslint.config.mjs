@@ -10,7 +10,7 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-unused-vars": ["warn", { varsIgnorePattern: "^_", argsIgnorePattern: "^_" }],
     },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", ".agents/**"]),
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", ".agents/**", "tools/**"]),
 ]);
 
 export default eslintConfig;

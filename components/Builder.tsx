@@ -11,7 +11,7 @@ import {
   type BacktestConfig,
 } from "@/lib/config";
 import { count, usd } from "@/lib/format";
-import { usePipHint } from "./PipGuide";
+import { useDexHint } from "./DexGuide";
 import { useGo } from "./RouteTransition";
 import type { CohortPool } from "@/lib/types";
 
@@ -204,7 +204,7 @@ export function Builder() {
   const issue = parsed.success ? null : parsed.error.issues[0];
   const issueText = issue ? `${String(issue.path.at(-1) ?? "Settings")}: ${issue.message}` : null;
   const { universe: u, strategy: s } = config;
-  usePipHint(issueText, "uneasy");
+  useDexHint(issueText, "uneasy");
 
   const setU = (patch: Partial<BacktestConfig["universe"]>) =>
     setConfig((c) => ({ ...c, universe: { ...c.universe, ...patch } }));
@@ -215,7 +215,7 @@ export function Builder() {
     <div className="shell pt-10 md:pt-16">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}>
         <p className="label">Step 1 of 2</p>
-        <h1 className="mt-3 font-display text-5xl leading-[1.02] md:text-7xl">Build a backtest</h1>
+        <h1 className="mt-3 font-display text-4xl leading-[1.15] md:text-6xl">Build a <span className="accent">backtest</span></h1>
         <p className="mt-4 max-w-2xl text-lg text-muted">
           Choose the pools by the day they were born, then the rules. Every pool in the cohort is replayed, the dead ones too.
         </p>
@@ -225,7 +225,7 @@ export function Builder() {
           const active = JSON.stringify(p.strategy) === JSON.stringify(s);
           return (
             <button key={p.name} aria-pressed={active} onClick={() => setConfig((c) => ({ ...c, strategy: p.strategy }))}
-              className="group relative min-h-24 rounded-[20px] border border-line bg-panel/70 p-5 text-left backdrop-blur transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-muted">
+              className="glass group relative min-h-24 !rounded-[20px] p-5 text-left transition-transform duration-200 hover:-translate-y-0.5">
               {active && (
                 <motion.span layoutId="preset-ring" aria-hidden className="absolute inset-0 rounded-[20px] border-2 border-amber bg-amber/10 shadow-[0_0_40px_-12px_var(--c-amber)]"
                   transition={{ type: "spring", stiffness: 380, damping: 34 }} />

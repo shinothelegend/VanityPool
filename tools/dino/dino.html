@@ -1,0 +1,293 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { MarchingCubes } from "three/addons/objects/MarchingCubes.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const SIZE = 900;
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(SIZE, SIZE);
+renderer.setClearColor(0x000000, 0);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.98;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 100);
+camera.position.set(1.6, 2.6, 17);
+camera.lookAt(0.2, 0.1, -0.4);
+
+const key = new THREE.DirectionalLight(0xfff0d6, 2.6);
+key.position.set(4, 7, 8);
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xbfd4ff, 0.9);
+fill.position.set(-6, 2, 5);
+scene.add(fill);
+const rim = new THREE.DirectionalLight(0x9ff0d0, 2.2);
+rim.position.set(-3, 4, -8);
+scene.add(rim);
+
+const COLORS = {
+  body: 0x20b583,
+  belly: 0xf7efcf,
+  plate: 0xf0c35c,
+  eyeWhite: 0xfdfdf8,
+  ink: 0x131a36,
+  cheek: 0xff8f9a,
+  tongue: 0xf0707c,
+};
+
+const bodyMat = new THREE.MeshPhysicalMaterial({
+  color: COLORS.body, roughness: 0.38, metalness: 0, clearcoat: 0.7, clearcoatRoughness: 0.3,
+  sheen: 0.35, sheenColor: new THREE.Color(0x9ff5d0), sheenRoughness: 0.6,
+});
+const bellyMat = new THREE.MeshPhysicalMaterial({ color: COLORS.belly, roughness: 0.5, clearcoat: 0.4, clearcoatRoughness: 0.4 });
+const plateMat = new THREE.MeshPhysicalMaterial({ color: COLORS.plate, roughness: 0.25, metalness: 0.65, clearcoat: 1, clearcoatRoughness: 0.15 });
+const eyeMat = new THREE.MeshPhysicalMaterial({ color: COLORS.eyeWhite, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05 });
+const inkMat = new THREE.MeshPhysicalMaterial({ color: COLORS.ink, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05 });
+const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const cheekMat = new THREE.MeshStandardMaterial({ color: COLORS.cheek, roughness: 0.6, transparent: true, opacity: 0.55 });
+const tongueMat = new THREE.MeshPhysicalMaterial({ color: COLORS.tongue, roughness: 0.4, clearcoat: 0.5 });
+const sweatMat = new THREE.MeshPhysicalMaterial({ color: 0x9fd8ff, roughness: 0.05, transmission: 0, clearcoat: 1, transparent: true, opacity: 0.9 });
+
+const ISO = 80, SUB = 12;
+function build(pose) {
+  const group = new THREE.Group();
+
+  /* ---- smooth body: one metaball field for torso, head, tail, legs, arms ---- */
+  const EXT = 4.2;
+  const mc = new MarchingCubes(128, bodyMat, false, false, 400000);
+  mc.isolation = ISO;
+  mc.scale.setScalar(EXT);
+  mc.reset();
+  const ball = (x, y, z, r) => {
+    // world -> field coordinates in [0,1]
+    const fx = x / (2 * EXT) + 0.5, fy = y / (2 * EXT) + 0.5, fz = z / (2 * EXT) + 0.5;
+    const rn = (r * 0.6) / (2 * EXT);
+    mc.addBall(fx, fy, fz, rn * rn * (ISO + SUB), SUB);
+  };
+  // torso (plump pear)
+  ball(0, 0.0, 0.0, 1.2);
+  ball(0, -0.15, -0.6, 1.1);
+  ball(0, 0.35, 0.45, 0.95);
+  // head and snout
+  ball(-0.38, 1.35, 0.45, 0.98);
+  ball(0.38, 1.35, 0.45, 0.98);
+  ball(0, 1.3, 0.45, 1.0);
+  ball(0, 1.05, 1.2, 0.62);
+  ball(0, 1.2, 0.95, 0.75);
+  // tail: continuous taper curling to one side
+  {
+    const P = [[-0.05, -0.4, -1.25], [-0.5, -0.65, -2.1], [-1.4, -0.25, -2.55], [-2.1, 0.05, -2.45]];
+    const at = (t) => {
+      const u = 1 - t;
+      return [0, 1, 2].map((k) => u * u * u * P[0][k] + 3 * u * u * t * P[1][k] + 3 * u * t * t * P[2][k] + t * t * t * P[3][k]);
+    };
+    for (let i = 0; i <= 18; i++) {
+      const t = i / 18;
+      const [x, y, z] = at(t);
+      ball(x, y, z, 0.8 * Math.pow(1 - t, 1.7) + 0.2);
+    }
+  }
+  // legs
+  ball(-0.68, -0.82, 0.2, 0.62);
+  ball(0.68, -0.82, 0.2, 0.62);
+  ball(-0.72, -1.3, 0.55, 0.5);
+  ball(0.72, -1.3, 0.55, 0.5);
+  mc.update();
+  group.add(mc);
+
+  /* ---- stubby arms ---- */
+  const arm = (side, up) => {
+    const a = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.42, 12, 24), bodyMat);
+    a.position.set(side * 0.98, up ? 0.75 : 0.18, 0.82);
+    a.rotation.z = side * (up ? -0.55 : 0.9);
+    a.rotation.x = up ? 0 : -0.25;
+    group.add(a);
+  };
+  arm(-1, false);
+  arm(1, !!pose.wave);
+
+  /* ---- toes ---- */
+  for (const side of [-1, 1]) for (const dx of [-0.2, 0, 0.2]) {
+    const toe = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), bellyMat);
+    toe.scale.set(0.9, 0.6, 1.1);
+    toe.position.set(side * 0.72 + dx, -1.5, 1.06 - Math.abs(dx) * 0.35);
+    group.add(toe);
+  }
+
+  /* ---- belly: a lighter, flatter ellipsoid on the front ---- */
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), bellyMat);
+  belly.scale.set(0.68, 0.92, 0.42);
+  belly.position.set(0, -0.1, 0.86);
+  belly.rotation.x = -0.1;
+  group.add(belly);
+
+  /* ---- gold back plates running from the head down the tail ---- */
+  const plates = [
+    [0, 2.0, 0.05, 0.26], [0, 1.5, -0.55, 0.3], [0, 1.02, -0.95, 0.34],
+    [-0.05, 0.5, -1.3, 0.3], [-0.45, 0.12, -1.9, 0.26], [-0.95, 0.2, -2.35, 0.2],
+  ];
+  for (const [x, y, z, s] of plates) {
+    const p = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 32), plateMat);
+    p.scale.set(s * 0.55, s * 1.2, s * 0.9);
+    p.position.set(x, y, z);
+    p.rotation.set(-0.35, 0, 0);
+    p.rotation.z = 0;
+    group.add(p);
+  }
+
+  /* ---- face ---- */
+  const face = new THREE.Group();
+  face.position.set(0, 1.35, 0.45); // head centre
+  group.add(face);
+
+  const look = pose.look ?? { x: 0, y: 0 };
+  const makeEye = (side) => {
+    const e = new THREE.Group();
+    e.position.set(side * 0.46, 0.14, 0.86);
+    e.rotation.y = side * 0.38;
+    if (!pose.happyEyes) {
+      const white = new THREE.Mesh(new THREE.SphereGeometry(0.26, 40, 32), eyeMat);
+      white.scale.set(1, 1.12, 0.7);
+      e.add(white);
+    }
+    if (!pose.happyEyes) {
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.16, 32, 24), inkMat);
+      pupil.position.set(look.x * 0.09, look.y * 0.09, 0.1);
+      pupil.scale.set(1, 1.1, 0.7);
+      e.add(pupil);
+      const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 12), shineMat);
+      s1.position.set(look.x * 0.09 + 0.06, look.y * 0.09 + 0.08, 0.18);
+      e.add(s1);
+      const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.025, 12, 10), shineMat);
+      s2.position.set(look.x * 0.09 - 0.05, look.y * 0.09 - 0.06, 0.17);
+      e.add(s2);
+      if (pose.lid > 0) {
+        const lid = new THREE.Mesh(new THREE.SphereGeometry(0.285, 40, 24, 0, Math.PI * 2, 0, Math.PI * pose.lid), bodyMat);
+        lid.scale.set(1, 1.12, 0.78);
+        lid.rotation.z = (pose.lidTilt ?? 0) * -side;
+        lid.position.z = 0.005;
+        e.add(lid);
+      }
+    }
+    return e;
+  };
+  face.add(makeEye(-1), makeEye(1));
+
+  if (pose.happyEyes) {
+    for (const side of [-1, 1]) {
+      const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-0.2, -0.03, 0), new THREE.Vector3(0, 0.26, 0.04), new THREE.Vector3(0.2, -0.03, 0));
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.045, 12, false), inkMat);
+      tube.position.set(side * 0.46, 0.2, 0.9);
+      tube.rotation.y = side * 0.38;
+      face.add(tube);
+    }
+  }
+  if (pose.brow) {
+    for (const side of [-1, 1]) {
+      const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.3, 8, 12), inkMat);
+      b.rotation.z = Math.PI / 2 + side * pose.brow;
+      b.position.set(side * 0.46, 0.55 + (pose.browY ?? 0), 0.82);
+      b.rotation.y = side * 0.3;
+      face.add(b);
+    }
+  }
+
+  // cheeks
+  for (const side of [-1, 1]) {
+    const c = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 16), cheekMat);
+    c.scale.set(1.2, 0.8, 0.4);
+    c.position.set(side * 0.72, -0.13, 0.7);
+    c.rotation.y = side * 0.7;
+    face.add(c);
+  }
+  // nostrils
+  for (const side of [-1, 1]) {
+    const n = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), inkMat);
+    n.position.set(side * 0.13, -0.22, 1.44);
+    face.add(n);
+  }
+
+  // mouth on the snout front
+  const mouthAt = new THREE.Vector3(0, -0.48, 1.12);
+  const mouth = new THREE.Group();
+  mouth.position.copy(mouthAt);
+  face.add(mouth);
+  const line = (pts, r = 0.04) => {
+    const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
+    return new THREE.Mesh(new THREE.TubeGeometry(c, 32, r, 12, false), inkMat);
+  };
+  switch (pose.mouth) {
+    case "open": {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.3, 40, 24, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), inkMat);
+      m.scale.set(1.15, 0.95, 0.55);
+      m.position.set(0, 0.08, 0.1);
+      m.rotation.x = -0.15;
+      mouth.add(m);
+      const t = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), tongueMat);
+      t.scale.set(1, 0.7, 0.5);
+      t.position.set(0, -0.12, 0.2);
+      mouth.add(t);
+      mouth.add(line([[-0.34, 0.12, 0.05], [-0.28, 0.17, 0.12]], 0.035));
+      mouth.add(line([[0.34, 0.12, 0.05], [0.28, 0.17, 0.12]], 0.035));
+      break;
+    }
+    case "o": {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 18), inkMat);
+      m.scale.set(1, 1.2, 0.5);
+      m.position.set(0, 0.06, 0.2);
+      mouth.add(m);
+      break;
+    }
+    case "flat":
+      mouth.add(line([[-0.22, 0.1, 0.18], [0, 0.08, 0.24], [0.22, 0.1, 0.18]]));
+      break;
+    case "wavy":
+      mouth.add(line([[-0.26, 0.1, 0.14], [-0.13, 0.17, 0.2], [0, 0.09, 0.24], [0.13, 0.17, 0.2], [0.26, 0.1, 0.14]]));
+      break;
+    default:
+      mouth.add(line([[-0.3, 0.17, 0.12], [-0.15, 0.06, 0.22], [0.0, 0.03, 0.25], [0.16, 0.07, 0.22], [0.32, 0.2, 0.1]]));
+  }
+
+  if (pose.sweat) {
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 18), sweatMat);
+    s.scale.set(0.8, 1.15, 0.7);
+    s.position.set(1.02, 0.55, 0.8);
+    face.add(s);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.2, 20), sweatMat);
+    tip.position.set(1.02, 0.78, 0.8);
+    face.add(tip);
+  }
+
+  group.rotation.y = 0.62;
+  group.rotation.z = pose.tilt ?? 0;
+  group.position.y = pose.lift ?? 0;
+  return group;
+}
+
+window.renderPose = (pose) => {
+  for (const c of [...scene.children]) if (c.isGroup) scene.remove(c);
+  scene.add(build(pose));
+  renderer.render(scene, camera);
+  return renderer.domElement.toDataURL("image/png");
+};
+window.ready = true;
+</script>
+</body>
+</html>

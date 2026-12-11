@@ -7,7 +7,7 @@ import { CohortMap } from "./CohortMap";
 import { CountUp } from "./CountUp";
 import { EquityChart } from "./EquityChart";
 import { Graveyard } from "./Graveyard";
-import { usePipHint } from "./PipGuide";
+import { useDexHint } from "./DexGuide";
 import { SILENCE_SECONDS } from "@/lib/engine/engine";
 import type { Outcome, Trade } from "@/lib/engine/types";
 import { count, day, dayTime, duration, signedPct, usd } from "@/lib/format";
@@ -83,7 +83,7 @@ export function Results({ result, onRerun }: { result: BacktestResult; onRerun: 
   const deaths = full.trades.filter((t) => deadPools.has(t.pool)).map((t) => ({ ts: t.exitTs, label: t.symbol }));
   const gap = survivors.totalReturnPct - full.totalReturnPct;
   const tradeCount = full.trades.length;
-  usePipHint(
+  useDexHint(
     tradeCount === 0
       ? "No pool met your rules. Loosen the volume or age minimum, or change the trigger."
       : tradeCount < 30
@@ -185,8 +185,8 @@ export function Results({ result, onRerun }: { result: BacktestResult; onRerun: 
           style={{ ["--wash-a" as string]: "var(--glow-b)" }}>
           <div>
             <p className="label">Your cohort</p>
-            <h2 id="cohort" className="mt-3 font-display text-4xl leading-tight md:text-5xl">
-              {count(coverage.dead)} of {count(coverage.sampled)} pools died.
+            <h2 id="cohort" className="mt-3 font-display text-3xl leading-[1.2] md:text-4xl">
+              {count(coverage.dead)} of {count(coverage.sampled)} pools <span className="accent">died.</span>
             </h2>
             <p className="mt-4 text-lg text-muted">
               Each tile is one pool, in the order it was born. Rings mark the pools your rules actually bought.
