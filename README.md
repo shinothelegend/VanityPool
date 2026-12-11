@@ -23,9 +23,11 @@ sharpest of the three built-in rules; waiting six hours for a breakout gives +3.
 
 ## Design
 
-- **The cohort map** is the signature graphic: one tile per sampled pool, in the order the pools were born. Dead pools fade to a dark tile with a red cross, survivors turn blue, and an amber ring marks the pools the rules bought. It is drawn from the run's own data on the landing page, the run page and the loading screen. Nothing on the landing page is placeholder: the figures come from a real example run and the latest anchor is read from devnet.
+- **The cohort map** is the signature graphic: one tile per sampled pool, in the order the pools were born. Dead pools fade to a dark tile with a red cross, survivors turn mint green, and a sand ring marks the pools the rules bought. It is drawn from the run's own data on the landing page, the run page and the loading screen. Nothing on the landing page is placeholder: the figures come from a real example run and the latest anchor is read from devnet.
+- **Pip** is the guide: a survivor tile with a face, drawn as inline SVG with five moods. It stands in the landing hero and parks in a corner everywhere else. It speaks once per page as a small "Pip has a tip" chip, opens a tip only when clicked, takes no focus, and can be switched off from the footer. Its tips come from the page's real state (a validation error, how many trades a run made, whether a re-run verified).
+- **Calm palette:** slate ground, soft sand for the primary action and the all-pools line, mint for survivors, dusty rose for the dead.
 - **Night and Daylight** themes use CSS variables. The default follows the system, the toggle reveals the other theme as a circle growing from the button, and the choice is stored in the browser. Chart colours follow the theme.
-- **Page transitions** sweep an amber to blue gradient over the screen while the next route loads, then lift away. They are skipped with reduced motion.
+- **Page transitions** sweep a sand to mint gradient over the screen while the next route loads, then lift away. They are skipped with reduced motion.
 - Type never goes below 14px, and on phones the navigation becomes a floating bar at the bottom.
 
 ## Run it
