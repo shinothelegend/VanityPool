@@ -11,7 +11,7 @@ Built for the Long Tail hackathon (CoinGecko API × Superteam), Trading &amp; Fi
 the strategy returns **+4.03%** (18 trades). On every sampled pool it returns **−64.51%** (33 trades). This is the
 sharpest of the three built-in rules; waiting six hours for a breakout gives +3.09% against +2.46%.
 
-![A run with the survivors-only overlay](docs/screenshots/results.png)
+![A run on every sampled pool, with the cohort map below the chart](docs/screenshots/results.png)
 
 | Landing | Builder |
 | --- | --- |
@@ -20,6 +20,13 @@ sharpest of the three built-in rules; waiting six hours for a breakout gives +3.
 ![The graveyard of dead pools](docs/screenshots/graveyard.png)
 
 ![Anchored results, read from Solana devnet](docs/screenshots/anchored.png)
+
+## Design
+
+- **The cohort map** is the signature graphic: one tile per sampled pool, in the order the pools were born. Dead pools fade to a dark tile with a red cross, survivors turn blue, and an amber ring marks the pools the rules bought. It is drawn from the run's own data on the landing page, the run page and the loading screen. Nothing on the landing page is placeholder: the figures come from a real example run and the latest anchor is read from devnet.
+- **Night and Daylight** themes use CSS variables. The default follows the system, the toggle reveals the other theme as a circle growing from the button, and the choice is stored in the browser. Chart colours follow the theme.
+- **Page transitions** sweep an amber to blue gradient over the screen while the next route loads, then lift away. They are skipped with reduced motion.
+- Type never goes below 14px, and on phones the navigation becomes a floating bar at the bottom.
 
 ## Run it
 
@@ -97,6 +104,7 @@ The engine is a pure function in [`lib/engine`](lib/engine/engine.ts).
 
 ## Limits you should know
 
+- CoinGecko's cohort listing is checked against the hour window each request asked for. Once, a reply for one window held another window's pools and cut a 118-pool day to 28; the app now retries such a reply and fails loudly if it repeats.
 - **The sample is only what CoinGecko still lists.** Pools dropped from its index cannot be sampled, so real losses
   may be worse than shown. Some days have far fewer pools listed than others.
 - **One day, one regime.** Every pool in a run was born on the same day and followed for at most 30.
