@@ -37,3 +37,34 @@ npm test                     # engine tests, including two real pools
 npm run typecheck
 npm run lint
 ```
+
+## How the CoinGecko API is used
+
+All market data comes from CoinGecko. Calls are made on the server only; the key never reaches the browser.
+
+| Endpoint | Used for |
+| --- | --- |
+| `GET /onchain/pools/megafilter` | The sample: pools a DEX created on one day, listed by pool-age window |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/{minute\|hour}` | Each pool's candles from birth, which the engine replays |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/day` | The last day a dead pool traded |
+| `GET /onchain/networks/solana/tokens/{address}/info` | Token details in the graveyard |
+
+A run of 100 pools takes about 115 requests. Requests are spaced to stay under 500 a minute, retried with backoff on
+429, and cached (10 minutes for listings, a day for past candles and token details).
+
+## How Solana is used
+
+- After a run, **Anchor** writes a memo to **devnet**: the SHA-256 of the result, the settings needed to re-run it, and
+  the headline numbers.
+- The app then **reads the transaction back** and checks that the stored memo matches.
+- The **Anchored** page has no database. It lists the anchor key's own transactions from chain.
+- **Re-run and verify** runs the stored settings again and compares the new hash with the one on chain.
+
+The server only signs memos it computed itself (the run returns an HMAC the anchor route checks), refuses any RPC that
+is not devnet, and never touches mainnet.
+
+**An anchored example.** The default run (launch sniper, PumpSwap pools born 15 Sep 2025) was anchored on devnet by
+`DnH6Fc7cmCzrMXpLF973GyqTUwycNrp6E9kCDRGFKGXi`: [transaction
+`4nuuvXNv…bhmiQah`](https://explorer.solana.com/tx/4nuuvXNvCeKLiL3Wo4eZEs4yD61yyUpjyD3TcjKv8R8hdxgpZaycj6xfUg1sFGSwSADa1fUbWK5webdoxbhmiQah?cluster=devnet).
+Its memo holds the result hash, `full=-64.51`, `surv=4.03` and `dead=82/100`. Reading the transaction back returned the
+same memo, and re-running the stored settings reproduced the same hash.
