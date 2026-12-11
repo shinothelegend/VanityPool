@@ -11,6 +11,16 @@ Built for the Long Tail hackathon (CoinGecko API × Superteam), Trading &amp; Fi
 the strategy returns **+4.03%** (18 trades). On every sampled pool it returns **−64.51%** (33 trades). This is the
 sharpest of the three built-in rules; waiting six hours for a breakout gives +3.09% against +2.46%.
 
+![A run with the survivors-only overlay](docs/screenshots/results.png)
+
+| Landing | Builder |
+| --- | --- |
+| ![Landing page](docs/screenshots/landing.png) | ![Strategy builder](docs/screenshots/builder.png) |
+
+![The graveyard of dead pools](docs/screenshots/graveyard.png)
+
+![Anchored results, read from Solana devnet](docs/screenshots/anchored.png)
+
 ## Run it
 
 You need Node 22 or newer and a CoinGecko API key on the **Analyst plan or above** (the megafilter endpoint requires it).
