@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0a0b0d;
+  --color-panel: #101113;
+  --color-raise: #17181b;
+  --color-line: #26272c;
+  --color-paper: #ece8dc;
+  --color-muted: #a29e92;
+  --color-faint: #6f6c63;
+  --color-amber: #e29a1f;
+  --color-amber-ink: #1a1204;
+  --color-death: #e5484d;
+  --color-survivor: #4c8fd6;
+  --font-display: var(--font-instrument), Georgia, serif;
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+}
+
+/* Every number on screen lines up. */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.panel {
+  border: 1px solid var(--color-line);
+  background: var(--color-panel);
+  border-radius: 6px;
+}
+
+.shell {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+@media (min-width: 768px) {
+  .shell {
+    padding-inline: 32px;
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid var(--color-line);
+  color: var(--color-paper);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease-out,
+    background 150ms ease-out;
+}
+.btn:hover {
+  border-color: var(--color-muted);
+}
+.btn-primary {
+  background: var(--color-amber);
+  border-color: var(--color-amber);
+  color: var(--color-amber-ink);
+}
+.btn-primary:hover {
+  background: #f0ac36;
+  border-color: #f0ac36;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.field {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  background: var(--color-raise);
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+  color: var(--color-paper);
+  font-size: 14px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
+
+.link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--color-faint);
+}
+.link:hover {
+  text-decoration-color: var(--color-amber);
+}
+
+@keyframes death-pulse {
+  0% {
+    r: 4;
+    opacity: 0.9;
+  }
+  100% {
+    r: 12;
+    opacity: 0;
+  }
+}
+.death-pulse {
+  animation: death-pulse 1.6s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .death-pulse {
+    animation: none;
+    opacity: 0;
+  }
+  * {
+    transition-duration: 0ms !important;
+  }
+}
