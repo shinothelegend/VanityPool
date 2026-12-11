@@ -3,6 +3,7 @@ import { IBM_Plex_Mono, IBM_Plex_Sans, Instrument_Serif } from "next/font/google
 import Link from "next/link";
 import { Motion } from "@/components/Motion";
 import { Nav } from "@/components/Nav";
+import { PipGuide, PipToggle } from "@/components/PipGuide";
 import { TransitionProvider } from "@/components/RouteTransition";
 import "./globals.css";
 
@@ -18,8 +19,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0b0a09" },
-    { media: "(prefers-color-scheme: light)", color: "#f6f1e6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1318" },
+    { media: "(prefers-color-scheme: light)", color: "#f1f4f1" },
   ],
 };
 
@@ -67,9 +68,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   Data by CoinGecko
                 </a>
                 <p className="mt-1 text-muted">Anchored on Solana devnet.</p>
+                <div className="mt-1 flex min-h-11 items-center">
+                  <PipToggle />
+                </div>
               </div>
             </div>
           </footer>
+          <PipGuide />
         </TransitionProvider>
       </body>
     </html>

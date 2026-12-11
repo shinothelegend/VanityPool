@@ -11,6 +11,7 @@ import {
   type BacktestConfig,
 } from "@/lib/config";
 import { count, usd } from "@/lib/format";
+import { usePipHint } from "./PipGuide";
 import { useGo } from "./RouteTransition";
 import type { CohortPool } from "@/lib/types";
 
@@ -203,6 +204,7 @@ export function Builder() {
   const issue = parsed.success ? null : parsed.error.issues[0];
   const issueText = issue ? `${String(issue.path.at(-1) ?? "Settings")}: ${issue.message}` : null;
   const { universe: u, strategy: s } = config;
+  usePipHint(issueText, "uneasy");
 
   const setU = (patch: Partial<BacktestConfig["universe"]>) =>
     setConfig((c) => ({ ...c, universe: { ...c.universe, ...patch } }));

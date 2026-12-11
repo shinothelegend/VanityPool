@@ -7,6 +7,7 @@ import { CohortMap } from "./CohortMap";
 import { CountUp } from "./CountUp";
 import { EquityChart } from "./EquityChart";
 import { Graveyard } from "./Graveyard";
+import { usePipHint } from "./PipGuide";
 import { SILENCE_SECONDS } from "@/lib/engine/engine";
 import type { Outcome, Trade } from "@/lib/engine/types";
 import { count, day, dayTime, duration, signedPct, usd } from "@/lib/format";
@@ -81,6 +82,17 @@ export function Results({ result, onRerun }: { result: BacktestResult; onRerun: 
   const deadPools = new Set(result.graveyard.map((g) => g.address));
   const deaths = full.trades.filter((t) => deadPools.has(t.pool)).map((t) => ({ ts: t.exitTs, label: t.symbol }));
   const gap = survivors.totalReturnPct - full.totalReturnPct;
+  const tradeCount = full.trades.length;
+  usePipHint(
+    tradeCount === 0
+      ? "No pool met your rules. Loosen the volume or age minimum, or change the trigger."
+      : tradeCount < 30
+        ? `Only ${tradeCount} trades. Read this as a sketch, not an edge.`
+        : Math.abs(gap) >= 1
+          ? `Leaving out the dead ${gap >= 0 ? "flatters" : "understates"} this by ${Math.abs(gap).toFixed(1)} points. Flip the survivors-only switch to see it.`
+          : "Dead pools barely moved this one. The graveyard shows what they did.",
+    tradeCount < 30 ? "uneasy" : Math.abs(gap) >= 1 ? "curious" : "idle",
+  );
 
   const metrics: { label: string; value: number | null; format: (v: number) => string; note?: string }[] = [
     { label: "Trades", value: full.trades.length, format: (v) => count(Math.round(v)) },

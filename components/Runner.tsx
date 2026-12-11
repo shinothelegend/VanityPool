@@ -3,6 +3,8 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usePipHint } from "./PipGuide";
+import { Pip } from "./Pip";
 import { Results } from "./Results";
 import { dexLabel, type BacktestConfig } from "@/lib/config";
 import { count, day } from "@/lib/format";
@@ -83,6 +85,17 @@ export function Runner({ id, config, expectedHash }: { id: string; config: Backt
   const rerun = () => setAttempt((a) => a + 1);
   const { universe } = config;
   const candles = tiles.reduce((a, t) => a + t.candles, 0);
+  const verified = expectedHash && result ? result.hash === expectedHash : null;
+  usePipHint(
+    error
+      ? "That run stopped. Press Try again; if CoinGecko is rate limiting, wait a minute first."
+      : verified === null
+        ? null
+        : verified
+          ? "Verified. This re-run gives the same hash that was written to devnet."
+          : "The hash differs from the anchored one, so CoinGecko's history has changed since.",
+    error || verified === false ? "uneasy" : "happy",
+  );
 
   return (
     <div className="shell pt-10 md:pt-16">
@@ -96,25 +109,34 @@ export function Runner({ id, config, expectedHash }: { id: string; config: Backt
       </p>
 
       {expectedHash && result && (
-        <p role="status" className={`card mt-6 border-l-4 p-5 text-base ${result.hash === expectedHash ? "!border-l-amber" : "!border-l-death"}`}>
-          {result.hash === expectedHash
-            ? "Verified: this re-run produces the same hash that was anchored on devnet."
-            : "This re-run does not match the anchored hash. The pool listing or candle history may have changed since."}
+        <p role="status" className={`card mt-6 flex items-center gap-4 border-l-4 p-4 text-base md:p-5 ${result.hash === expectedHash ? "!border-l-survivor" : "!border-l-death"}`}>
+          <Pip mood={result.hash === expectedHash ? "happy" : "uneasy"} size={56} />
+          <span>
+            {result.hash === expectedHash
+              ? "Verified: this re-run produces the same hash that was anchored on devnet."
+              : "This re-run does not match the anchored hash. The pool listing or candle history may have changed since."}
+          </span>
         </p>
       )}
 
       <div className="mt-8">
         {error ? (
-          <div className="card p-6" role="alert">
-            <p className="font-display text-3xl">The run stopped</p>
-            <p className="mt-2 text-base text-muted">{error}</p>
-            <button className="btn btn-primary mt-4" onClick={rerun}>Try again</button>
+          <div className="card flex flex-wrap items-center gap-6 p-6 md:p-8" role="alert">
+            <Pip mood="uneasy" size={110} />
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-3xl">The run stopped</p>
+              <p className="mt-2 text-base text-muted">{error}</p>
+              <button className="btn btn-primary mt-4" onClick={rerun}>Try again</button>
+            </div>
           </div>
         ) : result ? (
           <Results key={result.ranAt} result={result} onRerun={rerun} />
         ) : (
-          <div className="card wash p-5 md:p-9" key={id}>
-            <p aria-live="polite" className="text-lg">{message}</p>
+          <div className="card wash relative p-5 md:p-9" key={id}>
+            <div aria-hidden className="absolute right-5 top-4 hidden sm:block md:right-9 md:top-6">
+              <Pip mood="thinking" size={92} />
+            </div>
+            <p aria-live="polite" className="max-w-[calc(100%-7rem)] text-lg">{message}</p>
             <p className="mt-3">
               <span className="num text-5xl">{tiles.length}</span>
               <span className="num text-muted"> / {total || "…"} pools</span>
@@ -123,7 +145,7 @@ export function Runner({ id, config, expectedHash }: { id: string; config: Backt
             </p>
             <div className="mt-5 h-2 overflow-hidden rounded-full bg-raise" role="progressbar" aria-label="Pools loaded" aria-valuemin={0}
               aria-valuemax={total || 1} aria-valuenow={tiles.length}>
-              <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--c-amber),#ff8a4c)] transition-[width] duration-200"
+              <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--c-amber),var(--accent-2))] transition-[width] duration-200"
                 style={{ width: `${total ? (tiles.length / total) * 100 : 0}%` }} />
             </div>
             <ul className="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-10">
