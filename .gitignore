@@ -1,0 +1,16 @@
+# secrets
+.env
+.env*.local
+!.env.example
+
+# third-party design skills and reference images: never commit
+.agents/
+
+# build and cache
+node_modules/
+.next/
+.cache/
+*.log
+*.tsbuildinfo
+next-env.d.ts
+.vercel
