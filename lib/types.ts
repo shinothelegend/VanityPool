@@ -1,0 +1,66 @@
+import type { BacktestConfig } from "./config";
+import type { EquityPoint, Metrics } from "./engine/types";
+
+export type CohortPool = {
+  address: string;
+  name: string;
+  symbol: string;
+  tokenAddress: string;
+  imageUrl: string | null;
+  dex: string;
+  createdAt: string;
+  /** Snapshot at discovery time. Used to label survivors, never to pick the sample. */
+  reserveUsd: number;
+  volume24hUsd: number;
+};
+
+export type Grave = {
+  address: string;
+  symbol: string;
+  tokenAddress: string;
+  imageUrl: string | null;
+  reserveUsd: number;
+  /** "silent": stopped trading inside the window. "drained": traded on, but is empty today. */
+  kind: "silent" | "drained";
+  diedTs: number | null;
+  impactOnEquityPct: number;
+  traded: boolean;
+};
+
+export type BacktestResult = {
+  config: BacktestConfig;
+  ranAt: string;
+  hash: string;
+  /** Server signature over the memo, so only computed results can be anchored. */
+  anchorToken: string | null;
+  memo: string;
+  full: Metrics;
+  survivors: Omit<Metrics, "trades" | "equityCurve"> & { equityCurve: EquityPoint[] };
+  graveyard: Grave[];
+  coverage: {
+    sampled: number;
+    requested: number;
+    withCandles: number;
+    dead: number;
+    candles: number;
+    fromTs: number | null;
+    toTs: number | null;
+    apiCalls: number;
+  };
+};
+
+export type BacktestEvent =
+  | { type: "stage"; stage: "universe" | "candles" | "graveyard" | "engine"; message: string }
+  | { type: "universe"; total: number }
+  | {
+      type: "pool";
+      done: number;
+      total: number;
+      symbol: string;
+      candles: number;
+      dead: boolean;
+      /** Close prices relative to the first open, for the live tape. */
+      spark: number[];
+    }
+  | { type: "result"; result: BacktestResult }
+  | { type: "error"; message: string };
