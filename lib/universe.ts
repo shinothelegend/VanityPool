@@ -38,6 +38,37 @@ const response = z.object({
     .optional(),
 });
 
+function fetchWindow(dex: string, hourMin: number, hourMax: number, page: number) {
+  return cgFetch<unknown>(
+    "/onchain/pools/megafilter",
+    {
+      networks: "solana",
+      dexes: dex,
+      sort: "pool_created_at_desc",
+      pool_created_hour_min: hourMin,
+      pool_created_hour_max: hourMax,
+      include: "base_token,quote_token,dex",
+      page,
+    },
+    600_000,
+  );
+}
+
+/** True when every pool was created between hourMax and hourMin hours ago (ten minutes of slack for clock skew). */
+export function insideWindow(
+  data: { attributes: { pool_created_at: string } }[],
+  nowSeconds: number,
+  hourMin: number,
+  hourMax: number,
+): boolean {
+  const oldest = nowSeconds - hourMax * 3600 - 600;
+  const newest = nowSeconds - hourMin * 3600 + 600;
+  return data.every((p) => {
+    const created = Date.parse(p.attributes.pool_created_at) / 1000;
+    return created >= oldest && created <= newest;
+  });
+}
+
 /**
  * The sample is defined only by when a pool was created, never by how it is doing
  * now: every liquidity or volume filter on today's values would drop dead pools.
@@ -68,21 +99,19 @@ export async function discoverCohort(
     slices.push(found);
 
     for (let page = 1; page <= MAX_PAGES_PER_SLICE && found.length < target; page++) {
-      const raw = await cgFetch<unknown>(
-        "/onchain/pools/megafilter",
-        {
-          networks: "solana",
-          dexes: dex,
-          sort: "pool_created_at_desc",
-          pool_created_hour_min: hourMin,
-          pool_created_hour_max: hourMax,
-          include: "base_token,quote_token,dex",
-          page,
-        },
-        600_000,
-      );
+      // CoinGecko has been seen answering one hour window with another window's pools.
+      // Every pool in a reply must fall inside the window that was asked for; if not,
+      // ask again with a wider upper bound (a different request) before trusting it.
+      let reply = response.parse(await fetchWindow(dex, hourMin, hourMax, page));
       calls++;
-      const { data, included = [] } = response.parse(raw);
+      if (!insideWindow(reply.data, now, hourMin, hourMax)) {
+        reply = response.parse(await fetchWindow(dex, hourMin, hourMax + 1, page));
+        calls++;
+        if (!insideWindow(reply.data, now, hourMin, hourMax + 1)) {
+          throw new Error("CoinGecko returned pools outside the requested hours twice. Try again in a minute.");
+        }
+      }
+      const { data, included = [] } = reply;
       const lookup = new Map(included.map((x) => [x.id, x.attributes]));
 
       for (const { attributes: a, relationships: r } of data) {
