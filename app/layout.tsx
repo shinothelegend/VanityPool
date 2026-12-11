@@ -1,7 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Instrument_Serif } from "next/font/google";
 import Link from "next/link";
 import { Motion } from "@/components/Motion";
+import { Nav } from "@/components/Nav";
+import { TransitionProvider } from "@/components/RouteTransition";
 import "./globals.css";
 
 const display = Instrument_Serif({ variable: "--font-instrument", subsets: ["latin"], weight: "400" });
@@ -14,42 +16,61 @@ export const metadata: Metadata = {
     "A survivorship-bias-free backtester for Solana DEX pools, built on CoinGecko onchain data and anchored on Solana devnet.",
 };
 
-const nav = "inline-flex min-h-11 items-center px-2 text-sm text-muted hover:text-paper";
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0b0a09" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f1e6" },
+  ],
+};
+
+/** Runs before first paint so a returning visitor never sees the wrong theme flash. */
+const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('vp-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable} antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${display.variable} ${sans.variable} ${mono.variable} antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-screen flex-col">
-        <header className="border-b border-line">
-          <div className="shell flex h-14 items-center justify-between gap-3">
-            <Link href="/" className="inline-flex min-h-11 items-center font-display text-2xl">
-              Vanity<span className="text-amber">Pool</span>
-            </Link>
-            <nav className="flex items-center gap-1 sm:gap-4">
-              <Link href="/builder" className={nav}>
-                Backtest
-              </Link>
-              <Link href="/results" className={nav}>
-                Anchored
-              </Link>
-              <span className="label hidden border border-line px-2 py-1 sm:inline">Solana devnet</span>
-            </nav>
-          </div>
-        </header>
-        <Motion>
-          <main className="flex-1">{children}</main>
-        </Motion>
-        <footer className="mt-20 border-t border-line">
-          <div className="shell flex flex-col gap-2 py-6 text-sm text-muted sm:flex-row sm:justify-between">
-            <p>
-              Data by{" "}
-              <a className="link text-paper" href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">
-                CoinGecko
-              </a>
-            </p>
-            <p>Simulation on past data. Not financial advice.</p>
-          </div>
-        </footer>
+        <div className="atmosphere" aria-hidden>
+          <i />
+          <i />
+        </div>
+        <TransitionProvider>
+          <Nav />
+          <Motion>
+            <main className="flex-1 pb-28 md:pb-0">{children}</main>
+          </Motion>
+          <footer className="mt-24 border-t border-line">
+            <div className="shell grid gap-8 py-12 md:grid-cols-[1.3fr_1fr_1fr]">
+              <div>
+                <p className="font-display text-3xl">
+                  Vanity<span className="text-amber">Pool</span>
+                </p>
+                <p className="mt-3 max-w-sm text-base text-muted">
+                  Backtests that include the pools that died. Simulation on past data. Not financial advice.
+                </p>
+              </div>
+              <nav aria-label="Footer" className="flex flex-col gap-1 text-base">
+                <p className="text-muted">Explore</p>
+                <Link href="/builder" className="inline-flex min-h-11 items-center transition-colors hover:text-amber">
+                  Build a backtest
+                </Link>
+                <Link href="/results" className="inline-flex min-h-11 items-center transition-colors hover:text-amber">
+                  Anchored results
+                </Link>
+              </nav>
+              <div className="text-base">
+                <p className="text-muted">Market data</p>
+                <a className="link mt-1 inline-flex min-h-11 items-center" href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">
+                  Data by CoinGecko
+                </a>
+                <p className="mt-1 text-muted">Anchored on Solana devnet.</p>
+              </div>
+            </div>
+          </footer>
+        </TransitionProvider>
       </body>
     </html>
   );
