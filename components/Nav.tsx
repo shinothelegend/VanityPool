@@ -39,10 +39,10 @@ export function Nav() {
     <>
       <header className="sticky top-3 z-40 mx-3 mt-3 md:mx-6">
         <div className="glass mx-auto flex h-[64px] max-w-[1240px] items-center justify-between gap-3 rounded-full pl-5 pr-3 md:pl-6">
-          <Link href="/" className="group inline-flex min-h-11 items-center gap-3 font-display text-[22px] leading-none md:text-[24px]">
+          <Link href="/" className="group inline-flex min-h-11 items-center gap-3 font-display text-[28px] leading-none">
             <Mark />
             <span>
-              Vanity<span className="font-script text-[1.5em] font-normal text-amber">Pool</span>
+              VanityPool
             </span>
           </Link>
 

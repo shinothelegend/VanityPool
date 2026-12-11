@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { cgFetch } from "./coingecko";
+import { cgFetch, CoinGeckoError } from "./coingecko";
 import type { BacktestConfig } from "./config";
 import type { CohortPool } from "./types";
 
@@ -108,7 +108,7 @@ export async function discoverCohort(
         reply = response.parse(await fetchWindow(dex, hourMin, hourMax + 1, page));
         calls++;
         if (!insideWindow(reply.data, now, hourMin, hourMax + 1)) {
-          throw new Error("CoinGecko returned pools outside the requested hours twice. Try again in a minute.");
+          throw new CoinGeckoError(502, "CoinGecko returned pools outside the requested hours twice, so none were used. Try again in a minute.");
         }
       }
       const { data, included = [] } = reply;

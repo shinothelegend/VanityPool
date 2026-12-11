@@ -63,7 +63,7 @@ export function Graveyard({ graves, sampled }: { graves: Grave[]; sampled: numbe
 
   return (
     <section aria-labelledby="graveyard">
-      <h2 id="graveyard" className="font-display text-3xl md:text-4xl">The <span className="accent">graveyard</span></h2>
+      <h2 id="graveyard" className="font-display text-4xl md:text-5xl">The <span className="accent">graveyard</span></h2>
       <p className="mt-2 text-lg text-muted">
         <span className="num text-death">{count(graves.length)}</span> of <span className="num">{count(sampled)}</span> pools
         died. Your rules held <span className="num">{held.length}</span> of them.

@@ -185,7 +185,7 @@ export function Results({ result, onRerun }: { result: BacktestResult; onRerun: 
           style={{ ["--wash-a" as string]: "var(--glow-b)" }}>
           <div>
             <p className="label">Your cohort</p>
-            <h2 id="cohort" className="mt-3 font-display text-3xl leading-[1.2] md:text-4xl">
+            <h2 id="cohort" className="mt-3 font-display text-4xl leading-tight md:text-5xl">
               {count(coverage.dead)} of {count(coverage.sampled)} pools <span className="accent">died.</span>
             </h2>
             <p className="mt-4 text-lg text-muted">

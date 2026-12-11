@@ -18,7 +18,7 @@
   --color-death: var(--c-death);
   --color-survivor: var(--c-survivor);
   --color-amethyst: var(--accent-2);
-  --font-display: var(--font-cinzel), "Trajan Pro", "Times New Roman", serif;
+  --font-display: var(--font-instrument), Georgia, serif;
   --font-script: var(--font-vibes), "Snell Roundhand", cursive;
   --font-sans: var(--font-plex-sans), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
@@ -46,83 +46,82 @@
   initial-value: 135deg;
 }
 
-/* Night: a deep royal-indigo court. Gold for the primary action and "every pool", emerald for survivors,
-   rose for the dead, amethyst as the second light. */
+/* Night: near-black and white. Colour is kept only where it carries data: emerald for survivors, rose for the dead. */
 :root {
   color-scheme: dark;
-  --c-ink: #0a0820;
-  --c-panel: #15112f;
-  --c-raise: #1e1943;
-  --c-line: #362f68;
-  --c-paper: #f5f0ff;
-  --c-muted: #c1bae3;
-  --c-faint: #a59dcc;
-  --c-amber: #f0c96d;
-  --c-amber-ink: #241703;
-  --c-death: #ff91a5;
-  --c-survivor: #5fe1b2;
-  --accent-2: #b9a2ff;
-  --cta-a: #f8de98;
-  --cta-b: #e3aa3e;
-  --cta-glow: rgba(227, 170, 62, 0.5);
-  --glow-a: rgba(124, 84, 240, 0.34);
-  --glow-b: rgba(95, 225, 178, 0.15);
-  --glow-c: rgba(240, 201, 109, 0.17);
-  --chart-amber: #f0c96d;
-  --chart-survive: #5fe1b2;
+  --c-ink: #09090b;
+  --c-panel: #131315;
+  --c-raise: #1c1c1f;
+  --c-line: #2f2f34;
+  --c-paper: #f5f5f4;
+  --c-muted: #b6b6bd;
+  --c-faint: #9b9ba4;
+  --c-amber: #f5f5f4;
+  --c-amber-ink: #09090b;
+  --c-death: #f58b9b;
+  --c-survivor: #6fdcb0;
+  --accent-2: #d4d4d8;
+  --cta-a: #ffffff;
+  --cta-b: #d4d4d8;
+  --cta-glow: rgba(255, 255, 255, 0.22);
+  --glow-a: rgba(255, 255, 255, 0.09);
+  --glow-b: rgba(255, 255, 255, 0.05);
+  --glow-c: rgba(255, 255, 255, 0.06);
+  --chart-amber: #f5f5f4;
+  --chart-survive: #6fdcb0;
   --grain-opacity: 0.06;
 
-  --glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.035) 55%, rgba(255, 255, 255, 0.07));
-  --glass-solid: #15112f;
-  --glass-edge: rgba(255, 255, 255, 0.16);
+  --glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.065));
+  --glass-solid: #131315;
+  --glass-edge: rgba(255, 255, 255, 0.15);
   --glass-rim: rgba(255, 255, 255, 0.7);
   --glass-spot: 255, 255, 255;
-  --glass-blur: blur(22px) saturate(1.7);
+  --glass-blur: blur(22px) saturate(1.5);
   --shadow-card:
-    0 1px 0 rgba(255, 255, 255, 0.3) inset,
-    0 -1px 0 rgba(0, 0, 0, 0.3) inset,
-    0 0 32px rgba(255, 255, 255, 0.025) inset,
-    0 30px 60px -28px rgba(4, 2, 24, 0.85);
-  --pointer-light: rgba(150, 110, 255, 0.2);
+    0 1px 0 rgba(255, 255, 255, 0.26) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.35) inset,
+    0 0 32px rgba(255, 255, 255, 0.02) inset,
+    0 30px 60px -28px rgba(0, 0, 0, 0.85);
+  --pointer-light: rgba(255, 255, 255, 0.11);
 }
 
-/* Daylight: ivory parchment, ink-violet type, the same gold and emerald deepened for contrast. */
+/* Daylight: soft white paper and black ink. */
 [data-theme="light"] {
   color-scheme: light;
-  --c-ink: #f6f1e6;
-  --c-panel: #fffdf8;
-  --c-raise: #ece3d1;
-  --c-line: #d8ccb2;
-  --c-paper: #1c1438;
-  --c-muted: #4a4168;
-  --c-faint: #5d547f;
-  --c-amber: #7f5008;
-  --c-amber-ink: #241703;
+  --c-ink: #f5f5f4;
+  --c-panel: #ffffff;
+  --c-raise: #ebebe9;
+  --c-line: #d6d6d3;
+  --c-paper: #0b0b0c;
+  --c-muted: #4a4a50;
+  --c-faint: #5e5e66;
+  --c-amber: #0b0b0c;
+  --c-amber-ink: #ffffff;
   --c-death: #b0233c;
   --c-survivor: #0b7552;
-  --accent-2: #6a43c2;
-  --cta-a: #f9df9a;
-  --cta-b: #e2a63b;
-  --cta-glow: rgba(226, 166, 59, 0.55);
-  --glow-a: rgba(124, 84, 240, 0.22);
-  --glow-b: rgba(40, 190, 140, 0.2);
-  --glow-c: rgba(240, 190, 90, 0.34);
-  --chart-amber: #a8700f;
+  --accent-2: #3f3f46;
+  --cta-a: #3a3a3f;
+  --cta-b: #0b0b0c;
+  --cta-glow: rgba(0, 0, 0, 0.3);
+  --glow-a: rgba(0, 0, 0, 0.07);
+  --glow-b: rgba(0, 0, 0, 0.045);
+  --glow-c: rgba(0, 0, 0, 0.05);
+  --chart-amber: #0b0b0c;
   --chart-survive: #0f8a60;
   --grain-opacity: 0.045;
 
-  --glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.46) 55%, rgba(255, 255, 255, 0.64));
-  --glass-solid: #fffdf8;
-  --glass-edge: rgba(255, 255, 255, 0.9);
+  --glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.48) 55%, rgba(255, 255, 255, 0.66));
+  --glass-solid: #ffffff;
+  --glass-edge: rgba(255, 255, 255, 0.95);
   --glass-rim: rgba(255, 255, 255, 1);
   --glass-spot: 255, 255, 255;
-  --glass-blur: blur(20px) saturate(1.6);
+  --glass-blur: blur(20px) saturate(1.3);
   --shadow-card:
     0 1px 0 rgba(255, 255, 255, 1) inset,
-    0 -1px 0 rgba(90, 60, 20, 0.1) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.07) inset,
     0 0 30px rgba(255, 255, 255, 0.5) inset,
-    0 26px 50px -30px rgba(60, 40, 110, 0.4);
-  --pointer-light: rgba(120, 80, 230, 0.16);
+    0 26px 50px -30px rgba(0, 0, 0, 0.3);
+  --pointer-light: rgba(0, 0, 0, 0.07);
 }
 
 html {
@@ -215,11 +214,6 @@ body::before {
   font-variant-numeric: tabular-nums;
 }
 
-.font-display {
-  letter-spacing: 0.02em;
-  font-weight: 600;
-}
-
 .label {
   font-size: 0.875rem;
   font-weight: 500;
@@ -247,7 +241,7 @@ body::before {
   font-family: var(--font-script);
   font-weight: 400;
   font-style: normal;
-  font-size: 1.32em;
+  font-size: 1.22em;
   line-height: 0.9;
   letter-spacing: 0;
   text-transform: none;
@@ -431,14 +425,14 @@ body::before {
   color: var(--c-amber-ink);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.8) inset,
-    0 -3px 8px rgba(150, 90, 10, 0.28) inset,
+    0 -3px 8px rgba(0, 0, 0, 0.28) inset,
     0 12px 30px -10px var(--cta-glow);
 }
 .btn-primary:hover {
   border-color: rgba(255, 255, 255, 0.8);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.9) inset,
-    0 -3px 8px rgba(150, 90, 10, 0.28) inset,
+    0 -3px 8px rgba(0, 0, 0, 0.28) inset,
     0 18px 38px -10px var(--cta-glow);
 }
 .btn .arrow {
@@ -625,9 +619,9 @@ body::before {
   z-index: 80;
   pointer-events: none;
   background:
-    radial-gradient(60% 18% at 82% 50%, color-mix(in oklab, var(--c-survivor) 55%, var(--c-ink)), transparent 70%),
-    radial-gradient(60% 18% at 14% 50%, color-mix(in oklab, var(--c-amber) 70%, var(--c-ink)), transparent 70%),
-    linear-gradient(115deg, color-mix(in oklab, var(--accent-2) 55%, var(--c-ink)) 0%, var(--c-ink) 48%, color-mix(in oklab, var(--c-amber) 38%, var(--c-ink)) 100%);
+    radial-gradient(60% 18% at 82% 50%, color-mix(in oklab, var(--c-paper) 22%, var(--c-ink)), transparent 70%),
+    radial-gradient(60% 18% at 14% 50%, color-mix(in oklab, var(--c-paper) 34%, var(--c-ink)), transparent 70%),
+    linear-gradient(115deg, color-mix(in oklab, var(--c-paper) 18%, var(--c-ink)) 0%, var(--c-ink) 48%, color-mix(in oklab, var(--c-paper) 12%, var(--c-ink)) 100%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 33%, #000 67%, transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 33%, #000 67%, transparent 100%);
 }
@@ -749,7 +743,7 @@ html.theme-fade *::after {
   bottom: 1%;
   height: 9%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(6, 2, 30, 0.5), transparent);
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), transparent);
   filter: blur(3px);
   animation: dex-floor 3.8s ease-in-out infinite;
 }
@@ -775,7 +769,7 @@ html.theme-fade *::after {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 8px 10px rgba(6, 2, 30, 0.3));
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.3));
 }
 @keyframes dex-bob {
   50% {

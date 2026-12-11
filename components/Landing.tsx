@@ -34,7 +34,7 @@ function Headline() {
   const reduced = useReducedMotion();
   const words = ["Your", "backtest", "only", "met", "the", "pools", "that"];
   return (
-    <h1 className="font-display text-[clamp(1.9rem,4.1vw,3.6rem)] leading-[1.14]">
+    <h1 className="font-display text-[clamp(3.1rem,7.4vw,6.2rem)] leading-[0.96] tracking-[-0.01em]">
       {words.map((w, i) => (
         <span key={w + i} className="inline-block overflow-hidden pb-[0.14em] align-bottom">
           <motion.span className="inline-block" initial={reduced ? false : { y: "115%" }} animate={{ y: 0 }}
@@ -144,7 +144,7 @@ function CohortSection({ data }: { data: Showcase }) {
     <section className="shell mt-28 grid items-center gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16" aria-labelledby="cohort-title">
       <Reveal>
         <p className="label">The cohort</p>
-        <h2 id="cohort-title" className="mt-4 font-display text-3xl leading-[1.2] md:text-5xl">
+        <h2 id="cohort-title" className="mt-4 font-display text-5xl leading-[1.02] md:text-6xl">
           {count(data.coverage.sampled)} pools were born that day. {count(dead)} are <span className="accent">gone.</span>
         </h2>
         <p className="mt-6 max-w-md text-lg text-muted">
@@ -413,7 +413,7 @@ export function Landing() {
         <section className="shell mt-28 grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <Reveal>
             <p className="label">Same rules, two samples</p>
-            <h2 className="mt-4 font-display text-3xl leading-[1.2] md:text-5xl">
+            <h2 className="mt-4 font-display text-5xl leading-[1.02] md:text-6xl">
               Survivors only said <span className="accent-num text-survivor">{signedPct(data.survivorReturnPct)}</span>. The whole cohort said{" "}
               <span className="accent-num text-amber">{signedPct(data.fullReturnPct)}</span>.
             </h2>
@@ -436,7 +436,7 @@ export function Landing() {
       <section className="shell mt-28">
         <Reveal>
           <p className="label">How it stays honest</p>
-          <h2 className="mt-4 max-w-3xl font-display text-3xl leading-[1.2] md:text-5xl">Three rules the engine <span className="accent">never breaks.</span></h2>
+          <h2 className="mt-4 max-w-3xl font-display text-5xl leading-[1.02] md:text-6xl">Three rules the engine <span className="accent">never breaks.</span></h2>
         </Reveal>
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {RULES.map((r, i) => (
@@ -456,7 +456,7 @@ export function Landing() {
       <section className="shell mt-28 grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
         <Reveal>
           <p className="label">Checkable later</p>
-          <h2 className="mt-4 font-display text-3xl leading-[1.2] md:text-5xl">Write the result down where nobody can <span className="accent">edit it.</span></h2>
+          <h2 className="mt-4 font-display text-5xl leading-[1.02] md:text-6xl">Write the result down where nobody can <span className="accent">edit it.</span></h2>
           <ol className="mt-8 space-y-4 text-lg">
             {[
               ["Anchor", "The result hash and the settings go to Solana devnet as one memo."],
@@ -484,7 +484,7 @@ export function Landing() {
               <div className="mb-4 flex justify-center">
                 <Dex mood="happy" size={104} wave />
               </div>
-              <h2 className="mx-auto max-w-3xl font-display text-4xl leading-[1.15] md:text-6xl">
+              <h2 className="mx-auto max-w-3xl font-display text-5xl leading-[1.02] md:text-7xl">
                 Run your own rules on <span className="accent">all of them.</span>
               </h2>
               <p className="mx-auto mt-6 max-w-xl text-lg text-muted">

@@ -215,7 +215,7 @@ export function Builder() {
     <div className="shell pt-10 md:pt-16">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}>
         <p className="label">Step 1 of 2</p>
-        <h1 className="mt-3 font-display text-4xl leading-[1.15] md:text-6xl">Build a <span className="accent">backtest</span></h1>
+        <h1 className="mt-3 font-display text-5xl leading-[1.02] md:text-7xl">Build a <span className="accent">backtest</span></h1>
         <p className="mt-4 max-w-2xl text-lg text-muted">
           Choose the pools by the day they were born, then the rules. Every pool in the cohort is replayed, the dead ones too.
         </p>

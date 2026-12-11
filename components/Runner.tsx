@@ -100,7 +100,7 @@ export function Runner({ id, config, expectedHash }: { id: string; config: Backt
   return (
     <div className="shell pt-10 md:pt-16">
       <p className="label">Backtest</p>
-      <h1 className="mt-3 font-display text-4xl leading-[1.15] md:text-6xl">
+      <h1 className="mt-3 font-display text-5xl leading-[1.02] md:text-7xl">
         {dexLabel(universe.dex)} pools born <span className="accent">{day(Date.parse(universe.date) / 1000)}</span>
       </h1>
       <p className="mt-4 text-lg text-muted">

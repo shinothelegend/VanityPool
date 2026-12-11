@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cinzel, Great_Vibes, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Great_Vibes, IBM_Plex_Mono, IBM_Plex_Sans, Instrument_Serif } from "next/font/google";
 import Link from "next/link";
 import { CursorFx } from "@/components/CursorFx";
 import { Motion } from "@/components/Motion";
@@ -8,8 +8,8 @@ import { DexGuide, DexToggle } from "@/components/DexGuide";
 import { TransitionProvider } from "@/components/RouteTransition";
 import "./globals.css";
 
-/** Cinzel is cut from Roman inscriptions: pillar-straight capitals for the headings. Great Vibes is the cursive hand for coloured words. */
-const display = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], weight: ["500", "600", "700"] });
+/** Instrument Serif for headings; Great Vibes is the cursive hand for coloured words. */
+const display = Instrument_Serif({ variable: "--font-instrument", subsets: ["latin"], weight: "400" });
 const script = Great_Vibes({ variable: "--font-vibes", subsets: ["latin"], weight: "400" });
 const sans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"], weight: ["400", "500", "600"] });
 const mono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500"] });
@@ -22,8 +22,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0a0820" },
-    { media: "(prefers-color-scheme: light)", color: "#f6f1e6" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f5f4" },
   ],
 };
 
@@ -51,7 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="shell grid gap-8 py-12 md:grid-cols-[1.3fr_1fr_1fr]">
               <div>
                 <p className="font-display text-3xl">
-                  Vanity<span className="font-script text-[1.5em] font-normal text-amber">Pool</span>
+                  VanityPool
                 </p>
                 <p className="mt-3 max-w-sm text-base text-muted">
                   Backtests that include the pools that died. Simulation on past data. Not financial advice.
