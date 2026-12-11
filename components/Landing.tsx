@@ -1,17 +1,11 @@
 "use client";
 
-import {
-  motion,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CohortMap } from "./CohortMap";
 import { CountUp } from "./CountUp";
+import { Pip, type PipMood } from "./Pip";
 import { Reveal } from "./Reveal";
 import { dexLabel, type BacktestConfig } from "@/lib/config";
 import type { EquityPoint } from "@/lib/engine/types";
@@ -59,80 +53,113 @@ function Headline() {
   );
 }
 
-/** The product window: a real run, tilting slightly toward the pointer. */
-function RunWindow({ data }: { data: Showcase | null }) {
+/** The hero's right side: Pip, and one compact card with the two numbers. No grid, nothing competing with the headline. */
+function HeroStage({ data, error, onRetry }: { data: Showcase | null; error: string | null; onRetry: () => void }) {
   const reduced = useReducedMotion();
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-5, 5]), { stiffness: 110, damping: 18 });
-  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [4, -4]), { stiffness: 110, damping: 18 });
-
-  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (reduced || e.pointerType !== "mouse") return;
-    const r = e.currentTarget.getBoundingClientRect();
-    mx.set((e.clientX - r.left) / r.width - 0.5);
-    my.set((e.clientY - r.top) / r.height - 0.5);
-  };
-  const onLeave = () => {
-    mx.set(0);
-    my.set(0);
-  };
+  const mood: PipMood = error ? "uneasy" : data ? "curious" : "thinking";
 
   return (
-    <motion.div className="relative" initial={reduced ? false : { opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1, delay: 0.35, ease }} onPointerMove={onMove} onPointerLeave={onLeave} style={{ perspective: 1400 }}>
-      {/* Two cards behind the run, offset like a stack of past tests. */}
-      <div aria-hidden className="absolute inset-x-6 -top-4 h-full rounded-[26px] border border-line bg-panel/40" />
-      <div aria-hidden className="absolute inset-x-12 -top-8 h-full rounded-[26px] border border-line/70 bg-panel/20" />
+    <div className="relative mx-auto w-full max-w-[36rem] sm:min-h-[31rem]">
+      <div
+        aria-hidden
+        className="absolute left-1/2 top-1/2 hidden aspect-square w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full sm:block"
+        style={{ background: "radial-gradient(closest-side, color-mix(in oklab, var(--c-survivor) 15%, transparent), transparent 72%)" }}
+      />
 
-      <motion.div style={reduced ? undefined : { rotateX, rotateY }} className="card wash relative p-5 pb-16 sm:p-7 sm:pb-16">
-        {!data ? (
+      <motion.div
+        className="card wash relative p-5 sm:absolute sm:right-0 sm:top-0 sm:w-[20rem] sm:p-6"
+        initial={reduced ? false : { opacity: 0, y: 28 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.9, delay: 0.4, ease }}
+      >
+        {error ? (
+          <div role="alert">
+            <p className="text-lg font-medium">The live example could not load.</p>
+            <p className="mt-2 text-base text-muted">{error}</p>
+            <button className="btn mt-4" onClick={onRetry}>Try again</button>
+          </div>
+        ) : !data ? (
           <div aria-live="polite">
             <p className="label">Running the example now</p>
-            <p className="mt-2 text-base text-muted">
-              Fetching real pools and candles from CoinGecko. The first visit takes up to half a minute.
-            </p>
-            <div className="mt-6 grid grid-cols-10 gap-2" aria-hidden>
-              {Array.from({ length: 100 }, (_, i) => (
-                <span key={i} className="tile" style={{ opacity: 0.5 + ((i * 37) % 10) / 20 }} />
-              ))}
+            <p className="mt-2 text-base text-muted">Fetching real pools and candles from CoinGecko. The first visit takes up to half a minute.</p>
+            <div className="mt-5 h-2 overflow-hidden rounded-full bg-raise" aria-hidden>
+              <div className="h-full w-1/3 animate-[sweep_1.6s_ease-in-out_infinite] rounded-full bg-[linear-gradient(90deg,var(--c-amber),var(--c-survivor))]" />
             </div>
           </div>
         ) : (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="label">
-                Launch sniper · {dexLabel(data.universe.dex)} · {day(Date.parse(data.universe.date) / 1000)}
-              </p>
+            <p className="label">Launch sniper · {dexLabel(data.universe.dex)} · {day(Date.parse(data.universe.date) / 1000)}</p>
+            <div className="mt-5">
+              <p className="num text-5xl text-amber">{signedPct(data.fullReturnPct)}</p>
+              <p className="mt-1 text-base text-muted">Every sampled pool · {count(data.trades)} trades</p>
+            </div>
+            <div className="mt-5 border-t border-line pt-5">
+              <p className="num text-5xl text-survivor">{signedPct(data.survivorReturnPct)}</p>
+              <p className="mt-1 text-base text-muted">Survivors only · {count(data.survivorTrades)} trades</p>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
               <span className="pill">
-                <span className="size-2 rounded-full bg-survivor shadow-[0_0_10px_var(--c-survivor)]" />
+                <span className="size-2 rounded-full bg-survivor" />
                 Real run, {new Date(data.ranAt).toISOString().slice(0, 10)}
               </span>
-            </div>
-            <div className="mt-5">
-              <CohortMap tiles={data.cohort} compact />
-            </div>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-5">
-              <div>
-                <p className="num text-3xl text-amber sm:text-4xl">{signedPct(data.fullReturnPct)}</p>
-                <p className="mt-1 text-sm text-muted">Every sampled pool · {count(data.trades)} trades</p>
-              </div>
-              <div>
-                <p className="num text-3xl text-survivor sm:text-4xl">{signedPct(data.survivorReturnPct)}</p>
-                <p className="mt-1 text-sm text-muted">Survivors only · {count(data.survivorTrades)} trades</p>
-              </div>
+              <Link href={`/backtest/${data.configId}`} className="link inline-flex min-h-11 items-center text-base">
+                Open this run
+              </Link>
             </div>
           </>
         )}
       </motion.div>
 
-      {data && (
-        <motion.p initial={reduced ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 1.4, ease }}
-          className="absolute -bottom-5 left-4 right-4 z-10 max-w-[20rem] rounded-2xl border border-amber/60 bg-[linear-gradient(180deg,#ffc255,#f0960a)] px-4 py-3 text-[0.95rem] font-medium leading-snug text-amber-ink shadow-[0_18px_40px_-14px_rgba(240,150,10,0.7)] sm:-left-6 sm:right-auto sm:max-w-[22rem]">
-          A survivors-only test would have called this {signedPct(data.survivorReturnPct)}.
-        </motion.p>
-      )}
-    </motion.div>
+      <div className="mt-8 flex items-end gap-3 sm:mt-0 sm:contents">
+        <motion.div
+          className="sm:absolute sm:bottom-0 sm:left-1"
+          initial={reduced ? false : { opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 0.7, ease }}
+        >
+          <Pip mood={mood} size={196} follow wave={mood === "curious"} title="Pip, the VanityPool guide" />
+        </motion.div>
+        {data && (
+          <motion.p
+            initial={reduced ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 1.3, ease }}
+            className="card relative mb-24 max-w-[15rem] px-4 py-3 text-base leading-snug sm:absolute sm:left-0 sm:top-[7.5rem] sm:mb-0 sm:w-[13rem]">
+            Survivors only said <b className="num font-medium text-survivor">{signedPct(data.survivorReturnPct)}</b>. Everyone said{" "}
+            <b className="num font-medium text-amber">{signedPct(data.fullReturnPct)}</b>.
+            <span aria-hidden className="absolute -left-2 bottom-7 size-4 rotate-45 border-b border-l border-line bg-panel sm:-bottom-2 sm:left-10 sm:border-l-0 sm:border-r" />
+          </motion.p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** The cohort map gets its own section, with room to breathe and a plain explanation. Pip peeks over the edge. */
+function CohortSection({ data }: { data: Showcase }) {
+  const dead = data.coverage.dead;
+  return (
+    <section className="shell mt-28 grid items-center gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16" aria-labelledby="cohort-title">
+      <Reveal>
+        <p className="label">The cohort</p>
+        <h2 id="cohort-title" className="mt-4 font-display text-5xl leading-[1.02] md:text-6xl">
+          {count(data.coverage.sampled)} pools were born that day. {count(dead)} are gone.
+        </h2>
+        <p className="mt-6 max-w-md text-lg text-muted">
+          Each tile is one real pool, in the order it was born. A normal backtest would only ever see the green ones.
+        </p>
+      </Reveal>
+      <Reveal delay={0.1}>
+        <div className="relative pt-[5.6rem]">
+          <div aria-hidden className="pointer-events-none absolute right-8 top-0 h-[5.9rem] overflow-hidden sm:right-12">
+            <Pip mood="curious" size={120} follow />
+          </div>
+          <div className="card relative z-10 p-5 sm:p-8">
+            <CohortMap tiles={data.cohort} />
+          </div>
+        </div>
+      </Reveal>
+    </section>
   );
 }
 
@@ -173,7 +200,7 @@ function SplitChart({ data }: { data: Showcase }) {
         <motion.path d={area} fill="url(#fall)" initial={false} animate={{ opacity: show ? 1 : 0 }} transition={{ duration: 1.2, delay: 0.5 }} />
         <motion.path d={line(data.full)} fill="none" stroke="var(--chart-amber)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"
           vectorEffect="non-scaling-stroke" initial={false} animate={{ pathLength: show ? 1 : 0.02 }} transition={{ duration: 1.8, ease: [0.45, 0, 0.2, 1] }} />
-        <motion.path d={line(data.survivors)} fill="none" stroke="var(--chart-blue)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"
+        <motion.path d={line(data.survivors)} fill="none" stroke="var(--chart-survive)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"
           vectorEffect="non-scaling-stroke" initial={false} animate={{ pathLength: show ? 1 : 0 }} transition={{ duration: 1.8, delay: 0.9, ease: [0.45, 0, 0.2, 1] }} />
       </svg>
       <div className="num mt-3 flex justify-between text-sm text-faint">
@@ -357,17 +384,7 @@ export function Landing() {
             </motion.div>
           </div>
 
-          <div className="lg:pl-6">
-            {error ? (
-              <div className="card p-6" role="alert">
-                <p className="text-lg font-medium">The live example could not load.</p>
-                <p className="mt-2 text-base text-muted">{error}</p>
-                <button className="btn mt-5" onClick={() => { setError(null); setAttempt((a) => a + 1); }}>Try again</button>
-              </div>
-            ) : (
-              <RunWindow data={data} />
-            )}
-          </div>
+          <HeroStage data={data} error={error} onRetry={() => { setError(null); setAttempt((n) => n + 1); }} />
         </div>
       </section>
 
@@ -386,6 +403,8 @@ export function Landing() {
           </section>
         </Reveal>
       )}
+
+      {data && <CohortSection data={data} />}
 
       {/* ---------- the gap ---------- */}
       {data && (
@@ -460,6 +479,9 @@ export function Landing() {
           <div className="card relative overflow-hidden px-6 py-16 text-center sm:px-12 sm:py-24">
             <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_90%_at_15%_110%,var(--glow-a),transparent),radial-gradient(60%_90%_at_90%_-10%,var(--glow-b),transparent)]" />
             <div className="relative">
+              <div className="mb-4 flex justify-center">
+                <Pip mood="happy" size={104} wave />
+              </div>
               <h2 className="mx-auto max-w-3xl font-display text-5xl leading-[1.02] md:text-7xl">
                 Run your own rules on <span className="gradient-text italic">all of them.</span>
               </h2>
