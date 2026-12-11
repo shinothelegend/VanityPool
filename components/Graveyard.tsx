@@ -63,7 +63,7 @@ export function Graveyard({ graves, sampled }: { graves: Grave[]; sampled: numbe
 
   return (
     <section aria-labelledby="graveyard">
-      <h2 id="graveyard" className="font-display text-4xl md:text-5xl">The graveyard</h2>
+      <h2 id="graveyard" className="font-display text-3xl md:text-4xl">The <span className="accent">graveyard</span></h2>
       <p className="mt-2 text-lg text-muted">
         <span className="num text-death">{count(graves.length)}</span> of <span className="num">{count(sampled)}</span> pools
         died. Your rules held <span className="num">{held.length}</span> of them.
@@ -77,7 +77,7 @@ export function Graveyard({ graves, sampled }: { graves: Grave[]; sampled: numbe
             <motion.li key={g.address} variants={{ hidden: { opacity: 0, y: -6 }, shown: { opacity: 1, y: 0 } }}
               className="">
               <button onClick={() => open(g)} aria-pressed={selected?.address === g.address}
-                className={`flex h-full min-h-24 w-full flex-col items-start gap-1 rounded-2xl border bg-panel/70 p-4 text-left transition-[transform,background,border-color] duration-200 hover:-translate-y-0.5 hover:bg-raise aria-pressed:border-amber ${g.traded ? "border-death/60" : "border-line"}`}>
+                className={`glass flex h-full min-h-24 w-full flex-col items-start gap-1 !rounded-2xl p-4 text-left transition-transform duration-200 hover:-translate-y-0.5 aria-pressed:!border-amber ${g.traded ? "!border-death/60" : ""}`}>
                 <span className="w-full truncate text-sm">
                   <span className="text-death" aria-hidden>† </span>
                   {g.symbol}

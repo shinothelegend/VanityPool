@@ -57,7 +57,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={label}
       title={label}
-      className="relative inline-flex size-11 items-center justify-center rounded-full border border-line bg-panel/70 text-paper backdrop-blur transition-colors hover:border-muted"
+      className="relative inline-flex size-11 items-center justify-center rounded-full glass rounded-full text-paper"
     >
       <AnimatePresence mode="wait" initial={false}>
         {theme === "light" ? (

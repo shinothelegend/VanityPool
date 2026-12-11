@@ -3,6 +3,7 @@
 /*
  * Two themes share one set of semantic tokens. Components only ever use the names below
  * (ink = page, panel/raise = surfaces, paper = text), so a theme is just a different set of values.
+ * Glass surfaces are built from the --glass-* tokens, so they re-tint themselves per theme.
  */
 @theme inline {
   --color-ink: var(--c-ink);
@@ -16,7 +17,9 @@
   --color-amber-ink: var(--c-amber-ink);
   --color-death: var(--c-death);
   --color-survivor: var(--c-survivor);
-  --font-display: var(--font-instrument), Georgia, serif;
+  --color-amethyst: var(--accent-2);
+  --font-display: var(--font-cinzel), "Trajan Pro", "Times New Roman", serif;
+  --font-script: var(--font-vibes), "Snell Roundhand", cursive;
   --font-sans: var(--font-plex-sans), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
@@ -31,58 +34,95 @@
   --text-lg--line-height: 1.55;
 }
 
-/* Night: slate ground, sand accent (primary action, "every pool"), mint for survivors, dusty rose for the dead. */
-:root {
-  color-scheme: dark;
-  --c-ink: #0f1318;
-  --c-panel: #151b22;
-  --c-raise: #1c242d;
-  --c-line: #2a343f;
-  --c-paper: #e9edf1;
-  --c-muted: #a9b4bf;
-  --c-faint: #8794a0;
-  --c-amber: #eec99a;
-  --c-amber-ink: #1d1608;
-  --c-death: #e58d93;
-  --c-survivor: #8fd3b6;
-  --accent-2: #e8b4a0;
-  --cta-a: #f4d6ac;
-  --cta-b: #e6a96c;
-  --cta-glow: rgba(230, 169, 108, 0.45);
-  --glow-a: rgba(238, 201, 154, 0.1);
-  --glow-b: rgba(143, 211, 182, 0.1);
-  --card-top: rgba(255, 255, 255, 0.04);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 60px -32px rgba(0, 0, 0, 0.75);
-  --grain-opacity: 0.06;
-  --chart-amber: #eec99a;
-  --chart-survive: #8fd3b6;
+/* Registered so the pointer-driven light on glass can animate (fade in on hover, ease its angle). */
+@property --spot {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --rim {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 135deg;
 }
 
-/* Daylight */
+/* Night: a deep royal-indigo court. Gold for the primary action and "every pool", emerald for survivors,
+   rose for the dead, amethyst as the second light. */
+:root {
+  color-scheme: dark;
+  --c-ink: #0a0820;
+  --c-panel: #15112f;
+  --c-raise: #1e1943;
+  --c-line: #362f68;
+  --c-paper: #f5f0ff;
+  --c-muted: #c1bae3;
+  --c-faint: #a59dcc;
+  --c-amber: #f0c96d;
+  --c-amber-ink: #241703;
+  --c-death: #ff91a5;
+  --c-survivor: #5fe1b2;
+  --accent-2: #b9a2ff;
+  --cta-a: #f8de98;
+  --cta-b: #e3aa3e;
+  --cta-glow: rgba(227, 170, 62, 0.5);
+  --glow-a: rgba(124, 84, 240, 0.34);
+  --glow-b: rgba(95, 225, 178, 0.15);
+  --glow-c: rgba(240, 201, 109, 0.17);
+  --chart-amber: #f0c96d;
+  --chart-survive: #5fe1b2;
+  --grain-opacity: 0.06;
+
+  --glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.035) 55%, rgba(255, 255, 255, 0.07));
+  --glass-solid: #15112f;
+  --glass-edge: rgba(255, 255, 255, 0.16);
+  --glass-rim: rgba(255, 255, 255, 0.7);
+  --glass-spot: 255, 255, 255;
+  --glass-blur: blur(22px) saturate(1.7);
+  --shadow-card:
+    0 1px 0 rgba(255, 255, 255, 0.3) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.3) inset,
+    0 0 32px rgba(255, 255, 255, 0.025) inset,
+    0 30px 60px -28px rgba(4, 2, 24, 0.85);
+  --pointer-light: rgba(150, 110, 255, 0.2);
+}
+
+/* Daylight: ivory parchment, ink-violet type, the same gold and emerald deepened for contrast. */
 [data-theme="light"] {
   color-scheme: light;
-  --c-ink: #f1f4f1;
-  --c-panel: #fbfcfa;
-  --c-raise: #e8eee9;
-  --c-line: #d3dcd6;
-  --c-paper: #16201b;
-  --c-muted: #4f5d56;
-  --c-faint: #62706a;
-  --c-amber: #94611c;
-  --c-amber-ink: #1d1608;
-  --c-death: #bd3f4a;
-  --c-survivor: #1a7a58;
-  --accent-2: #c98a5a;
-  --cta-a: #f6dcb4;
-  --cta-b: #e8ae6f;
-  --cta-glow: rgba(232, 174, 111, 0.5);
-  --glow-a: rgba(238, 190, 120, 0.26);
-  --glow-b: rgba(120, 200, 170, 0.22);
-  --card-top: rgba(255, 255, 255, 0.9);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 50px -34px rgba(30, 60, 50, 0.35);
+  --c-ink: #f6f1e6;
+  --c-panel: #fffdf8;
+  --c-raise: #ece3d1;
+  --c-line: #d8ccb2;
+  --c-paper: #1c1438;
+  --c-muted: #4a4168;
+  --c-faint: #5d547f;
+  --c-amber: #7f5008;
+  --c-amber-ink: #241703;
+  --c-death: #b0233c;
+  --c-survivor: #0b7552;
+  --accent-2: #6a43c2;
+  --cta-a: #f9df9a;
+  --cta-b: #e2a63b;
+  --cta-glow: rgba(226, 166, 59, 0.55);
+  --glow-a: rgba(124, 84, 240, 0.22);
+  --glow-b: rgba(40, 190, 140, 0.2);
+  --glow-c: rgba(240, 190, 90, 0.34);
+  --chart-amber: #a8700f;
+  --chart-survive: #0f8a60;
   --grain-opacity: 0.045;
-  --chart-amber: #b9791f;
-  --chart-survive: #1f8a63;
+
+  --glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.46) 55%, rgba(255, 255, 255, 0.64));
+  --glass-solid: #fffdf8;
+  --glass-edge: rgba(255, 255, 255, 0.9);
+  --glass-rim: rgba(255, 255, 255, 1);
+  --glass-spot: 255, 255, 255;
+  --glass-blur: blur(20px) saturate(1.6);
+  --shadow-card:
+    0 1px 0 rgba(255, 255, 255, 1) inset,
+    0 -1px 0 rgba(90, 60, 20, 0.1) inset,
+    0 0 30px rgba(255, 255, 255, 0.5) inset,
+    0 26px 50px -30px rgba(60, 40, 110, 0.4);
+  --pointer-light: rgba(120, 80, 230, 0.16);
 }
 
 html {
@@ -109,7 +149,7 @@ body::before {
   mix-blend-mode: overlay;
 }
 
-/* ---------- atmosphere: two slow lights behind everything ---------- */
+/* ---------- atmosphere: slow coloured lights behind everything. Glass refracts them, so they are what makes it read as glass. ---------- */
 .atmosphere {
   position: fixed;
   inset: 0;
@@ -120,14 +160,14 @@ body::before {
 .atmosphere i {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(90px);
+  filter: blur(70px);
   will-change: transform;
 }
 .atmosphere i:nth-child(1) {
-  width: 52vw;
-  height: 52vw;
-  left: -14vw;
-  top: -18vw;
+  width: 56vw;
+  height: 56vw;
+  left: -16vw;
+  top: -20vw;
   background: radial-gradient(closest-side, var(--glow-a), transparent);
   animation: drift-a 26s ease-in-out infinite alternate;
 }
@@ -135,9 +175,26 @@ body::before {
   width: 46vw;
   height: 46vw;
   right: -12vw;
-  top: 18vh;
+  top: 16vh;
   background: radial-gradient(closest-side, var(--glow-b), transparent);
   animation: drift-b 32s ease-in-out infinite alternate;
+}
+.atmosphere i:nth-child(3) {
+  width: 40vw;
+  height: 40vw;
+  left: 26vw;
+  bottom: -22vw;
+  background: radial-gradient(closest-side, var(--glow-c), transparent);
+  animation: drift-a 38s ease-in-out infinite alternate-reverse;
+}
+/* The pointer carries a soft light of its own; glass bends it as it passes. Set only on fine pointers. */
+.atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--pointer-on, 0);
+  transition: opacity 600ms ease-out;
+  background: radial-gradient(480px circle at var(--px, 50%) var(--py, 30%), var(--pointer-light), transparent 65%);
 }
 @keyframes drift-a {
   to {
@@ -158,10 +215,15 @@ body::before {
   font-variant-numeric: tabular-nums;
 }
 
+.font-display {
+  letter-spacing: 0.02em;
+  font-weight: 600;
+}
+
 .label {
   font-size: 0.875rem;
   font-weight: 500;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--c-muted);
 }
@@ -178,45 +240,136 @@ body::before {
   }
 }
 
-/* ---------- surfaces ---------- */
-.panel,
-.card {
-  position: relative;
-  border: 1px solid var(--c-line);
-  background:
-    linear-gradient(180deg, var(--card-top), transparent 38%),
-    var(--c-panel);
-  border-radius: 22px;
-  box-shadow: var(--shadow-card);
+/* A coloured word in a headline: a cursive hand with a drawn underline. Colour is the surrounding text colour
+   unless a utility (text-survivor...) says otherwise, and the rule under it takes the same colour. */
+.accent {
+  display: inline-block;
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-style: normal;
+  font-size: 1.32em;
+  line-height: 0.9;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--c-amber);
+  padding: 0 0.06em 0.13em;
+  background: linear-gradient(90deg, currentColor, color-mix(in oklab, currentColor 35%, transparent)) 0 100% / 100% 0.045em no-repeat;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .accent {
+      animation: accent-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+@keyframes accent-draw {
+  from {
+    background-size: 0% 0.045em;
+  }
+  to {
+    background-size: 100% 0.045em;
+  }
 }
 
-/* A coloured wash in one corner of a card, the way the dashboard references light their charts. */
-.wash::before {
+/* The same idea for a figure in a headline: digits stay in the display face, coloured and underlined. */
+.accent-num {
+  display: inline-block;
+  padding-bottom: 0.06em;
+  background: linear-gradient(90deg, currentColor, color-mix(in oklab, currentColor 35%, transparent)) 0 100% / 100% 0.045em no-repeat;
+}
+
+/* ---------- liquid glass ---------- */
+/* A translucent body that blurs and saturates what is behind it, a specular sheen, a pointer-following light
+   (--mx/--my/--spot, set by CursorFx) and a bright rim that turns toward the pointer (--rim). */
+.panel,
+.card,
+.glass {
+  position: relative;
+  isolation: isolate;
+  border-radius: 24px;
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-card);
+  transition: --spot 500ms ease-out, --rim 300ms ease-out;
+}
+.panel::before,
+.card::before,
+.glass::before {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: -1;
   border-radius: inherit;
   pointer-events: none;
   background:
-    radial-gradient(60% 70% at 100% 100%, var(--wash-a, var(--glow-a)), transparent 70%),
-    radial-gradient(45% 55% at 0% 0%, var(--wash-b, transparent), transparent 70%);
+    radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(var(--glass-spot), calc(var(--spot) * 0.22)), transparent 62%),
+    linear-gradient(118deg, rgba(255, 255, 255, 0.14), transparent 30%, transparent 72%, rgba(255, 255, 255, 0.05));
 }
-.wash > * {
-  position: relative;
+.panel::after,
+.card::after,
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--rim), var(--glass-rim), transparent 22%, transparent 52%, color-mix(in oklab, var(--glass-rim) 45%, transparent) 76%, transparent);
+  opacity: calc(0.35 + var(--spot) * 0.65);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.card:hover,
+.panel:hover,
+.glass:hover {
+  --spot: 1;
+}
+/* No backdrop-filter, or the visitor asked for less transparency: solid surfaces, same shape. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .panel,
+  .card,
+  .glass {
+    background: var(--glass-solid);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .panel,
+  .card,
+  .glass {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* A coloured wash in one corner of a card, the way the dashboard references light their charts. */
+.wash {
+  background:
+    radial-gradient(60% 70% at 100% 100%, var(--wash-a, var(--glow-a)), transparent 70%),
+    radial-gradient(45% 55% at 0% 0%, var(--wash-b, transparent), transparent 70%),
+    var(--glass-fill);
 }
 
 .pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 36px;
   padding: 0 14px;
   border-radius: 9999px;
-  border: 1px solid var(--c-line);
-  background: color-mix(in oklab, var(--c-panel) 80%, transparent);
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-fill);
   font-size: 0.875rem;
   color: var(--c-muted);
-  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset;
 }
 
 /* ---------- buttons ---------- */
@@ -227,40 +380,66 @@ body::before {
   justify-content: center;
   gap: 10px;
   min-height: 48px;
-  padding: 0 22px;
+  padding: 0 24px;
   border-radius: 9999px;
   font-size: 1rem;
   font-weight: 600;
-  border: 1px solid var(--c-line);
-  background: color-mix(in oklab, var(--c-panel) 70%, transparent);
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.35) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.18) inset,
+    0 10px 24px -14px rgba(4, 2, 24, 0.7);
   color: var(--c-paper);
   cursor: pointer;
+  /* translate is the magnet (set by CursorFx); transform stays free for hover and press. */
+  translate: var(--tx, 0px) var(--ty, 0px);
   transition:
+    translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
     transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
     border-color 200ms ease-out,
-    background 200ms ease-out,
     box-shadow 200ms ease-out;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* A sheen that follows the pointer across the button. */
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(120px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, calc(var(--spot) * 0.45)), transparent 70%);
+  transition: --spot 300ms ease-out;
 }
 .btn:hover {
-  border-color: var(--c-muted);
+  --spot: 1;
   transform: translateY(-1px);
+  border-color: color-mix(in oklab, var(--c-paper) 40%, transparent);
 }
 .btn:active {
-  transform: translateY(0) scale(0.98);
+  transform: translateY(0) scale(0.97);
 }
 .btn-primary {
-  border-color: transparent;
-  background: linear-gradient(180deg, var(--cta-a), var(--cta-b));
+  border-color: rgba(255, 255, 255, 0.55);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, var(--cta-a), var(--cta-b));
   color: var(--c-amber-ink);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.5) inset,
-    0 10px 30px -10px var(--cta-glow);
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    0 -3px 8px rgba(150, 90, 10, 0.28) inset,
+    0 12px 30px -10px var(--cta-glow);
 }
 .btn-primary:hover {
-  border-color: transparent;
+  border-color: rgba(255, 255, 255, 0.8);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.6) inset,
-    0 16px 36px -10px var(--cta-glow);
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 -3px 8px rgba(150, 90, 10, 0.28) inset,
+    0 18px 38px -10px var(--cta-glow);
 }
 .btn .arrow {
   display: inline-block;
@@ -281,8 +460,11 @@ body::before {
   padding: 4px;
   gap: 2px;
   border-radius: 9999px;
-  border: 1px solid var(--c-line);
-  background: var(--c-raise);
+  border: 1px solid var(--glass-edge);
+  background: color-mix(in oklab, var(--c-ink) 40%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22) inset;
 }
 .seg > button {
   position: relative;
@@ -301,7 +483,10 @@ body::before {
   color: var(--c-paper);
 }
 .seg > button[aria-pressed="true"] {
-  background: linear-gradient(180deg, var(--cta-a), var(--cta-b));
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 50%),
+    linear-gradient(180deg, var(--cta-a), var(--cta-b));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset;
   color: var(--c-amber-ink);
   font-weight: 600;
 }
@@ -310,11 +495,12 @@ body::before {
   width: 100%;
   min-height: 48px;
   padding: 0 14px;
-  background: var(--c-raise);
-  border: 1px solid var(--c-line);
+  background: color-mix(in oklab, var(--c-ink) 38%, transparent);
+  border: 1px solid var(--glass-edge);
   border-radius: 14px;
   color: var(--c-paper);
   font-size: 1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) inset;
   transition:
     border-color 200ms ease-out,
     box-shadow 200ms ease-out;
@@ -325,7 +511,7 @@ body::before {
 .field:focus-visible {
   outline: none;
   border-color: var(--c-amber);
-  box-shadow: 0 0 0 4px color-mix(in oklab, var(--c-amber) 22%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--c-amber) 24%, transparent);
 }
 
 :focus-visible {
@@ -343,7 +529,7 @@ body::before {
   text-decoration-color: var(--c-amber);
 }
 
-/* Change figures: a small pill with an arrow, green-free on purpose (amber and blue carry the story). */
+/* Change figures: a small pill with an arrow. */
 .delta {
   display: inline-flex;
   align-items: center;
@@ -362,21 +548,71 @@ body::before {
   background: color-mix(in oklab, var(--c-survivor) 14%, transparent);
 }
 
-/* ---------- gradient text and rules ---------- */
-.gradient-text {
-  display: inline-block;
-  padding-right: 0.16em;
-  margin-right: -0.16em;
-  background: linear-gradient(100deg, var(--c-amber) 10%, var(--accent-2) 55%, var(--c-survivor) 110%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 .dot-grid {
   background-image: radial-gradient(color-mix(in oklab, var(--c-paper) 16%, transparent) 1px, transparent 1px);
   background-size: 22px 22px;
   mask-image: radial-gradient(80% 70% at 50% 40%, #000 30%, transparent 100%);
+}
+
+/* A tilting card: CursorFx sets --rx/--ry from the pointer. */
+[data-tilt] {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+/* ---------- cursor: a small gold point and a ring that trails it and swells into a glass lens over anything clickable ---------- */
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 90;
+  pointer-events: none;
+  border-radius: 9999px;
+  opacity: 0;
+  transition: opacity 250ms ease-out;
+}
+.cursor-dot {
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  background: var(--c-amber);
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--c-ink) 70%, transparent);
+}
+.cursor-ring {
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border: 1.5px solid color-mix(in oklab, var(--c-amber) 80%, transparent);
+  transition:
+    opacity 250ms ease-out,
+    width 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    margin 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 260ms ease-out,
+    border-color 260ms ease-out;
+}
+[data-cursor="on"] .cursor-dot,
+[data-cursor="on"] .cursor-ring {
+  opacity: 1;
+}
+.cursor-ring[data-state="link"] {
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.04);
+  -webkit-backdrop-filter: saturate(1.35) contrast(1.04);
+  backdrop-filter: saturate(1.35) contrast(1.04);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 8px 20px -10px rgba(0, 0, 0, 0.5);
+}
+.cursor-ring[data-state="down"] {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
 }
 
 /* ---------- route curtain: a gradient that sweeps through the screen between pages ---------- */
@@ -389,9 +625,9 @@ body::before {
   z-index: 80;
   pointer-events: none;
   background:
-    radial-gradient(60% 18% at 82% 50%, color-mix(in oklab, var(--c-survivor) 70%, var(--c-ink)), transparent 70%),
-    radial-gradient(60% 18% at 14% 50%, color-mix(in oklab, var(--c-amber) 80%, var(--c-ink)), transparent 70%),
-    linear-gradient(115deg, color-mix(in oklab, var(--c-amber) 40%, var(--c-ink)) 0%, var(--c-ink) 48%, color-mix(in oklab, var(--c-survivor) 38%, var(--c-ink)) 100%);
+    radial-gradient(60% 18% at 82% 50%, color-mix(in oklab, var(--c-survivor) 55%, var(--c-ink)), transparent 70%),
+    radial-gradient(60% 18% at 14% 50%, color-mix(in oklab, var(--c-amber) 70%, var(--c-ink)), transparent 70%),
+    linear-gradient(115deg, color-mix(in oklab, var(--accent-2) 55%, var(--c-ink)) 0%, var(--c-ink) 48%, color-mix(in oklab, var(--c-amber) 38%, var(--c-ink)) 100%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 33%, #000 67%, transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 33%, #000 67%, transparent 100%);
 }
@@ -467,7 +703,8 @@ html.theme-fade *::after {
   cursor: pointer;
 }
 [data-run="true"] > .tile[data-fate="alive"] {
-  background: linear-gradient(160deg, color-mix(in oklab, var(--c-survivor) 82%, white), var(--c-survivor));
+  background: linear-gradient(160deg, color-mix(in oklab, var(--c-survivor) 78%, white), var(--c-survivor));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 4px 10px -4px color-mix(in oklab, var(--c-survivor) 60%, transparent);
 }
 [data-run="true"] > .tile[data-fate="dead"] {
   background: color-mix(in oklab, var(--c-paper) 8%, transparent);
@@ -497,77 +734,66 @@ html.theme-fade *::after {
   height: 18px;
   border-radius: 30%;
 }
-}
 
-/* ---------- Pip, the guide ---------- */
-.pip-bob {
-  animation: pip-bob 3.8s ease-in-out infinite;
+/* ---------- Dex, the guide: 3D-rendered sprites on a perspective, with a floor shadow ---------- */
+.dex {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  pointer-events: none;
 }
-.pip-blink {
-  transform-box: view-box;
-  transform-origin: 70px 78px;
-  animation: pip-blink 6s infinite;
+.dex-floor {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 1%;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(6, 2, 30, 0.5), transparent);
+  filter: blur(3px);
+  animation: dex-floor 3.8s ease-in-out infinite;
 }
-.pip-wave {
-  animation: pip-wave 1.6s ease-in-out infinite;
+.dex-bob {
+  position: absolute;
+  inset: 0;
+  display: block;
+  animation: dex-bob 3.8s ease-in-out infinite;
 }
-.pip-dot {
-  animation: pip-dot 1.2s ease-in-out infinite;
+.dex-turn {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: 50% 80%;
+  will-change: transform;
 }
-.pip-twinkle {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: pip-twinkle 2.4s ease-in-out infinite;
+.dex-art {
+  position: absolute;
+  inset: 0;
+  display: block;
 }
-@keyframes pip-bob {
+.dex-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 10px rgba(6, 2, 30, 0.3));
+}
+@keyframes dex-bob {
   50% {
-    transform: translateY(-3px);
+    transform: translateY(-3%);
   }
 }
-@keyframes pip-blink {
-  0%,
-  93%,
-  100% {
-    transform: scaleY(1);
-  }
-  96% {
-    transform: scaleY(0.08);
-  }
-}
-@keyframes pip-wave {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
+@keyframes dex-floor {
   50% {
-    transform: rotate(-24deg);
-  }
-}
-@keyframes pip-dot {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: translateY(0);
-  }
-  50% {
-    opacity: 1;
-    transform: translateY(-3px);
-  }
-}
-@keyframes pip-twinkle {
-  50% {
-    transform: scale(0.6) rotate(20deg);
-    opacity: 0.6;
+    transform: scale(0.88);
+    opacity: 0.75;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pip-bob,
-  .pip-blink,
-  .pip-wave,
-  .pip-dot,
-  .pip-twinkle {
+  .dex-bob,
+  .dex-floor {
     animation: none;
   }
+}
 }
 
 @keyframes sweep {

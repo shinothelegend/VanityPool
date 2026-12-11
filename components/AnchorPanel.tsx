@@ -56,7 +56,7 @@ export function AnchorPanel({ result }: { result: BacktestResult }) {
 
   return (
     <section className="card wash p-5 md:p-9" aria-labelledby="anchor" style={{ ["--wash-a" as string]: "var(--glow-b)" }}>
-      <h2 id="anchor" className="font-display text-4xl md:text-5xl">Anchor on Solana</h2>
+      <h2 id="anchor" className="font-display text-3xl md:text-4xl">Anchor on <span className="accent">Solana</span></h2>
       <p className="mt-3 max-w-xl text-lg text-muted">
         Writes this result&apos;s SHA-256 hash and settings to devnet as a memo. Anyone can re-run the settings and compare.
       </p>
