@@ -31,50 +31,58 @@
   --text-lg--line-height: 1.55;
 }
 
-/* Night */
+/* Night: slate ground, sand accent (primary action, "every pool"), mint for survivors, dusty rose for the dead. */
 :root {
   color-scheme: dark;
-  --c-ink: #0b0a09;
-  --c-panel: #141210;
-  --c-raise: #1c1a17;
-  --c-line: #2c2924;
-  --c-paper: #f3eee2;
-  --c-muted: #b7b1a2;
-  --c-faint: #8d887a;
-  --c-amber: #f2ab33;
-  --c-amber-ink: #1a1204;
-  --c-death: #f0605f;
-  --c-survivor: #5ea5f0;
-  --glow-a: rgba(242, 171, 51, 0.16);
-  --glow-b: rgba(94, 165, 240, 0.14);
-  --card-top: rgba(255, 255, 255, 0.045);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 60px -30px rgba(0, 0, 0, 0.8);
-  --grain-opacity: 0.07;
-  --chart-amber: #f2ab33;
-  --chart-blue: #5ea5f0;
+  --c-ink: #0f1318;
+  --c-panel: #151b22;
+  --c-raise: #1c242d;
+  --c-line: #2a343f;
+  --c-paper: #e9edf1;
+  --c-muted: #a9b4bf;
+  --c-faint: #8794a0;
+  --c-amber: #eec99a;
+  --c-amber-ink: #1d1608;
+  --c-death: #e58d93;
+  --c-survivor: #8fd3b6;
+  --accent-2: #e8b4a0;
+  --cta-a: #f4d6ac;
+  --cta-b: #e6a96c;
+  --cta-glow: rgba(230, 169, 108, 0.45);
+  --glow-a: rgba(238, 201, 154, 0.1);
+  --glow-b: rgba(143, 211, 182, 0.1);
+  --card-top: rgba(255, 255, 255, 0.04);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 60px -32px rgba(0, 0, 0, 0.75);
+  --grain-opacity: 0.06;
+  --chart-amber: #eec99a;
+  --chart-survive: #8fd3b6;
 }
 
 /* Daylight */
 [data-theme="light"] {
   color-scheme: light;
-  --c-ink: #f6f1e6;
-  --c-panel: #fffcf5;
-  --c-raise: #eee7d8;
-  --c-line: #ddd3bf;
-  --c-paper: #1b1812;
-  --c-muted: #5b5547;
-  --c-faint: #6d6657;
-  --c-amber: #b46900;
-  --c-amber-ink: #1a1204;
-  --c-death: #c8282d;
-  --c-survivor: #1f6fc4;
-  --glow-a: rgba(242, 160, 30, 0.28);
-  --glow-b: rgba(60, 130, 220, 0.2);
+  --c-ink: #f1f4f1;
+  --c-panel: #fbfcfa;
+  --c-raise: #e8eee9;
+  --c-line: #d3dcd6;
+  --c-paper: #16201b;
+  --c-muted: #4f5d56;
+  --c-faint: #62706a;
+  --c-amber: #94611c;
+  --c-amber-ink: #1d1608;
+  --c-death: #bd3f4a;
+  --c-survivor: #1a7a58;
+  --accent-2: #c98a5a;
+  --cta-a: #f6dcb4;
+  --cta-b: #e8ae6f;
+  --cta-glow: rgba(232, 174, 111, 0.5);
+  --glow-a: rgba(238, 190, 120, 0.26);
+  --glow-b: rgba(120, 200, 170, 0.22);
   --card-top: rgba(255, 255, 255, 0.9);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 50px -32px rgba(90, 60, 10, 0.35);
-  --grain-opacity: 0.05;
-  --chart-amber: #d98a0a;
-  --chart-blue: #2c7fd8;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 50px -34px rgba(30, 60, 50, 0.35);
+  --grain-opacity: 0.045;
+  --chart-amber: #b9791f;
+  --chart-survive: #1f8a63;
 }
 
 html {
@@ -242,17 +250,17 @@ body::before {
 }
 .btn-primary {
   border-color: transparent;
-  background: linear-gradient(180deg, #ffc255, #f0960a);
+  background: linear-gradient(180deg, var(--cta-a), var(--cta-b));
   color: var(--c-amber-ink);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.5) inset,
-    0 10px 30px -10px rgba(240, 150, 10, 0.65);
+    0 10px 30px -10px var(--cta-glow);
 }
 .btn-primary:hover {
   border-color: transparent;
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.6) inset,
-    0 16px 36px -10px rgba(240, 150, 10, 0.8);
+    0 16px 36px -10px var(--cta-glow);
 }
 .btn .arrow {
   display: inline-block;
@@ -293,7 +301,7 @@ body::before {
   color: var(--c-paper);
 }
 .seg > button[aria-pressed="true"] {
-  background: linear-gradient(180deg, #ffc255, #f0960a);
+  background: linear-gradient(180deg, var(--cta-a), var(--cta-b));
   color: var(--c-amber-ink);
   font-weight: 600;
 }
@@ -359,7 +367,7 @@ body::before {
   display: inline-block;
   padding-right: 0.16em;
   margin-right: -0.16em;
-  background: linear-gradient(100deg, var(--c-amber) 10%, #ff8a4c 55%, var(--c-survivor) 110%);
+  background: linear-gradient(100deg, var(--c-amber) 10%, var(--accent-2) 55%, var(--c-survivor) 110%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -459,8 +467,7 @@ html.theme-fade *::after {
   cursor: pointer;
 }
 [data-run="true"] > .tile[data-fate="alive"] {
-  background: linear-gradient(135deg, color-mix(in oklab, var(--c-survivor) 80%, white), var(--c-survivor));
-  box-shadow: 0 0 22px -6px var(--c-survivor);
+  background: linear-gradient(160deg, color-mix(in oklab, var(--c-survivor) 82%, white), var(--c-survivor));
 }
 [data-run="true"] > .tile[data-fate="dead"] {
   background: color-mix(in oklab, var(--c-paper) 8%, transparent);
@@ -478,7 +485,7 @@ html.theme-fade *::after {
   opacity: 0.85;
 }
 [data-run="true"] > .tile[data-traded="true"] {
-  outline-color: var(--c-amber);
+  outline-color: color-mix(in oklab, var(--c-amber) 85%, transparent);
 }
 .tile[data-hover="true"] {
   transform: scale(1.18) !important;
@@ -490,4 +497,84 @@ html.theme-fade *::after {
   height: 18px;
   border-radius: 30%;
 }
+}
+
+/* ---------- Pip, the guide ---------- */
+.pip-bob {
+  animation: pip-bob 3.8s ease-in-out infinite;
+}
+.pip-blink {
+  transform-box: view-box;
+  transform-origin: 70px 78px;
+  animation: pip-blink 6s infinite;
+}
+.pip-wave {
+  animation: pip-wave 1.6s ease-in-out infinite;
+}
+.pip-dot {
+  animation: pip-dot 1.2s ease-in-out infinite;
+}
+.pip-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pip-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes pip-bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes pip-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes pip-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-24deg);
+  }
+}
+@keyframes pip-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+@keyframes pip-twinkle {
+  50% {
+    transform: scale(0.6) rotate(20deg);
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pip-bob,
+  .pip-blink,
+  .pip-wave,
+  .pip-dot,
+  .pip-twinkle {
+    animation: none;
+  }
+}
+
+@keyframes sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(310%);
+  }
 }

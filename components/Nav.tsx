@@ -80,7 +80,7 @@ export function Nav() {
               <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined}
                 className={`relative inline-flex min-h-12 min-w-24 items-center justify-center rounded-full px-5 text-base font-medium transition-colors ${active ? "text-amber-ink" : "text-muted"}`}>
                 {active && (
-                  <motion.span layoutId="nav-pill-mobile" className="absolute inset-0 rounded-full bg-[linear-gradient(180deg,#ffc255,#f0960a)]"
+                  <motion.span layoutId="nav-pill-mobile" className="absolute inset-0 rounded-full bg-[linear-gradient(180deg,var(--cta-a),var(--cta-b))]"
                     transition={{ type: "spring", stiffness: 420, damping: 36 }} />
                 )}
                 <span className="relative">{l.label}</span>

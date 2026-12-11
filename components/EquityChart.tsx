@@ -8,7 +8,7 @@ import { day, dayTime, usd } from "@/lib/format";
 export type DeathMark = { ts: number; label: string };
 
 const AMBER = "var(--chart-amber)";
-const BLUE = "var(--chart-blue)";
+const BLUE = "var(--chart-survive)";
 
 function DeathDot({ cx, cy }: { cx?: number; cy?: number }) {
   if (cx === undefined || cy === undefined) return null;
