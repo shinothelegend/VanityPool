@@ -68,3 +68,41 @@ is not devnet, and never touches mainnet.
 `4nuuvXNv…bhmiQah`](https://explorer.solana.com/tx/4nuuvXNvCeKLiL3Wo4eZEs4yD61yyUpjyD3TcjKv8R8hdxgpZaycj6xfUg1sFGSwSADa1fUbWK5webdoxbhmiQah?cluster=devnet).
 Its memo holds the result hash, `full=-64.51`, `surv=4.03` and `dead=82/100`. Reading the transaction back returned the
 same memo, and re-running the stored settings reproduced the same hash.
+
+## Method
+
+The engine is a pure function in [`lib/engine`](lib/engine/engine.ts).
+
+- **Sample.** Pools one DEX created on one UTC day, spread across twelve two-hour windows. No filter uses today's
+  liquidity or volume.
+- **No look-ahead.** A signal is read on a candle's close and filled at the open of the next candle that traded.
+  Candles under $1 of volume are ignored.
+- **Costs on every fill.** The full pool fee, slippage, and price impact of `order size ÷ signal candle volume`. Orders
+  are also capped at a share of that volume.
+- **Death.** A position with no trade for 48 hours is written off at zero. A 99% fall from entry also ends it as a death.
+- **Equity** is what open positions could be sold for, so one thin price spike cannot inflate the curve.
+- **Survivors only** drops pools that went silent in their window or hold under $1,000 today, then runs the same rules.
+- **Hash** covers the settings, pool addresses, trades and equity curve. It leaves out which pools are dead today,
+  because that changes over time.
+
+## Limits you should know
+
+- **The sample is only what CoinGecko still lists.** Pools dropped from its index cannot be sampled, so real losses
+  may be worse than shown. Some days have far fewer pools listed than others.
+- **One day, one regime.** Every pool in a run was born on the same day and followed for at most 30.
+- **Few trades.** Selective rules can produce under 30 trades. The results page says so, and says when one trade
+  carries the whole return.
+- **Costs are assumptions.** Fee and slippage are inputs, not measured from the pool.
+- **Hourly candles hide the path inside the hour.** Stops and targets act on closes, so exits can be far from the level.
+- **Token names are written by their creators** and can be offensive.
+- **Rate limits are per server instance.**
+
+## Deploy on Vercel
+
+Import the repository, then add `CG_API_KEY` and, for anchoring, `SOLANA_ANCHOR_KEYPAIR` (and optionally
+`SOLANA_RPC_URL`) as environment variables. A backtest streams its progress from one request, which fits within the
+300-second function limit.
+
+---
+
+Data by [CoinGecko](https://www.coingecko.com). A simulation on past data, not financial advice.
