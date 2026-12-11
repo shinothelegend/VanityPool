@@ -23,10 +23,20 @@ export const explorerUrl = (signature: string) => `https://explorer.solana.com/t
 
 export class SolanaError extends Error {}
 
+/** A short, secret-free reason for an RPC failure: the RPC URL may carry an API key, so links are dropped. */
+function rpcReason(error: unknown): string {
+  const text = error instanceof Error ? error.message : String(error);
+  return text.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim().slice(0, 120) || "no detail";
+}
+
 function keypair(): Keypair {
   const secret = process.env.SOLANA_ANCHOR_KEYPAIR;
   if (!secret) throw new SolanaError("No anchor keypair. Run `npm run keypair`, then restart.");
-  return Keypair.fromSecretKey(bs58.decode(secret));
+  try {
+    return Keypair.fromSecretKey(bs58.decode(secret.trim().replace(/^["']|["']$/g, "")));
+  } catch {
+    throw new SolanaError("SOLANA_ANCHOR_KEYPAIR is set but is not a base58 secret key. Check for quotes or spaces.");
+  }
 }
 
 /** Devnet genesis hash. Checked before signing, whatever the RPC URL says. */
@@ -116,7 +126,11 @@ export async function readAnchor(signature: string): Promise<Anchor | null> {
 /** The chain is the database: recent anchors are our key's own transactions. */
 export async function listAnchors(limit = 12): Promise<{ signer: string; anchors: Anchor[] }> {
   const { publicKey } = keypair();
-  const signatures = await connection().getSignaturesForAddress(publicKey, { limit: 30 });
+  const signatures = await connection()
+    .getSignaturesForAddress(publicKey, { limit: 30 })
+    .catch((error: unknown) => {
+      throw new SolanaError(`The devnet RPC refused the request: ${rpcReason(error)}`);
+    });
   const anchors: Anchor[] = [];
   for (const entry of signatures) {
     if (anchors.length >= limit) break;
