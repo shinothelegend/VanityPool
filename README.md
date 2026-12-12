@@ -114,7 +114,7 @@ The engine is a pure function in [`lib/engine`](lib/engine/engine.ts).
   born 15 Sep 2025 vanished from it within half an hour, although they and their candles were still served by address.
   A new run can therefore sample slightly different pools and return different figures. That is why anchors record
   their pool list. Verification still depends on CoinGecko serving the same candles for those pools.
-- CoinGecko's cohort listing is checked against the hour window each request asked for. Once, a reply for one window held another window's pools and cut a 118-pool day to 28; the app now retries such a reply and fails loudly if it repeats.
+- The cohort listing is checked against the hour window each request asked for, and a reply holding another window's pools is retried, then fails loudly. These age-filtered queries are never cached by Next.js, because two hours later the same URL means different pools.
 - **The sample is only what CoinGecko still lists.** Pools dropped from its index cannot be sampled, so real losses
   may be worse than shown. Some days have far fewer pools listed than others.
 - **One day, one regime.** Every pool in a run was born on the same day and followed for at most 30.
