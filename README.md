@@ -69,6 +69,7 @@ All market data comes from CoinGecko. Calls are made on the server only; the key
 | `GET /onchain/networks/solana/pools/{pool}/ohlcv/{minute\|hour}` | Each pool's candles from birth, which the engine replays |
 | `GET /onchain/networks/solana/pools/{pool}/ohlcv/day` | The last day a dead pool traded |
 | `GET /onchain/networks/solana/tokens/{address}/info` | Token details in the graveyard |
+| `GET /onchain/networks/solana/pools/multi/{addresses}` | The recorded sample, reloaded to verify an anchor |
 
 A run of 100 pools takes about 115 requests. Requests are spaced to stay under 500 a minute, retried with backoff on
 429, and cached (10 minutes for listings, a day for past candles and token details).

@@ -1,7 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { count, day, signedPct, usd } from "@/lib/format";
 import type { Grave } from "@/lib/types";
 
@@ -59,6 +59,15 @@ export function Graveyard({ graves, sampled }: { graves: Grave[]; sampled: numbe
       .catch(() => setInfo({ address: grave.tokenAddress, data: { error: "Token details are unavailable." } }));
   };
 
+  // The card sits below every tombstone, far out of view on a big cohort, so bring it on screen.
+  // Again once the details arrive, because they make it taller.
+  const card = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const loaded = info !== null && info.address === selected?.tokenAddress;
+  useEffect(() => {
+    card.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+  }, [selected, loaded, reduced]);
+
   const held = graves.filter((g) => g.traded);
 
   return (
@@ -89,13 +98,13 @@ export function Graveyard({ graves, sampled }: { graves: Grave[]; sampled: numbe
           ))}
         </motion.ul>
       )}
-      <AnimatePresence>
-        {selected && (
-          <motion.div key={selected.address} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            <TokenCard grave={selected} info={info?.address === selected.tokenAddress ? info.data : null} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {selected && (
+        // No exit animation: a leaving card would shift the new one while the page scrolls to it.
+        <motion.div ref={card} key={selected.address} className="scroll-mb-6 scroll-mt-28"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <TokenCard grave={selected} info={info?.address === selected.tokenAddress ? info.data : null} />
+        </motion.div>
+      )}
     </section>
   );
 }
