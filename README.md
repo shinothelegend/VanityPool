@@ -75,20 +75,21 @@ A run of 100 pools takes about 115 requests. Requests are spaced to stay under 5
 
 ## How Solana is used
 
-- After a run, **Anchor** writes a memo to **devnet**: the SHA-256 of the result, the settings needed to re-run it, and
-  the headline numbers.
+- After a run, **Anchor** writes to **devnet**: a memo with the SHA-256 of the result, the settings needed to re-run it
+  and the headline numbers, plus the addresses of every sampled pool (20 per memo), keyed by that hash.
 - The app then **reads the transaction back** and checks that the stored memo matches.
 - The **Anchored** page has no database. It lists the anchor key's own transactions from chain.
-- **Re-run and verify** runs the stored settings again and compares the new hash with the one on chain.
+- **Re-run and verify** reads the pool list back from chain, replays the stored settings on exactly those pools, and
+  compares the new hash with the anchored one.
 
-The server only signs memos it computed itself (the run returns an HMAC the anchor route checks), refuses any RPC that
+The server only signs memos it computed itself (the run returns an HMAC over the memo and pool list, which the anchor route checks), refuses any RPC that
 is not devnet, and never touches mainnet.
 
 **An anchored example.** The default run (launch sniper, PumpSwap pools born 15 Sep 2025) was anchored on devnet by
 `DnH6Fc7cmCzrMXpLF973GyqTUwycNrp6E9kCDRGFKGXi`: [transaction
 `4nuuvXNv…bhmiQah`](https://explorer.solana.com/tx/4nuuvXNvCeKLiL3Wo4eZEs4yD61yyUpjyD3TcjKv8R8hdxgpZaycj6xfUg1sFGSwSADa1fUbWK5webdoxbhmiQah?cluster=devnet).
 Its memo holds the result hash, `full=-64.51`, `surv=4.03` and `dead=82/100`. Reading the transaction back returned the
-same memo, and re-running the stored settings reproduced the same hash.
+same memo, and replaying its recorded pools reproduces the same hash.
 
 ## Method
 
@@ -108,6 +109,10 @@ The engine is a pure function in [`lib/engine`](lib/engine/engine.ts).
 
 ## Limits you should know
 
+- **A fresh run is not frozen.** CoinGecko drops pools from its filtered listing over time: on 11 Dec 2026 nine pools
+  born 15 Sep 2025 vanished from it within half an hour, although they and their candles were still served by address.
+  A new run can therefore sample slightly different pools and return different figures. That is why anchors record
+  their pool list. Verification still depends on CoinGecko serving the same candles for those pools.
 - CoinGecko's cohort listing is checked against the hour window each request asked for. Once, a reply for one window held another window's pools and cut a 118-pool day to 28; the app now retries such a reply and fails loudly if it repeats.
 - **The sample is only what CoinGecko still lists.** Pools dropped from its index cannot be sampled, so real losses
   may be worse than shown. Some days have far fewer pools listed than others.

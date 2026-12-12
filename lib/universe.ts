@@ -69,6 +69,53 @@ export function insideWindow(
   });
 }
 
+/** CoinGecko's multi-pool endpoint takes this many addresses per call on every paid plan. */
+const POOLS_PER_LOOKUP = 30;
+
+/**
+ * Loads a recorded sample by address, for verifying an anchor. Pools that drop out of the filtered
+ * listing are still served here, so a re-run replays the same pools. Any CoinGecko no longer serves
+ * are simply absent, which the result hash then reports as a mismatch.
+ */
+export async function loadCohort(addresses: string[]): Promise<{ pools: CohortPool[]; calls: number }> {
+  const pools: CohortPool[] = [];
+  let calls = 0;
+  for (let i = 0; i < addresses.length; i += POOLS_PER_LOOKUP) {
+    const batch = addresses.slice(i, i + POOLS_PER_LOOKUP);
+    const raw = await cgFetch<unknown>(
+      `/onchain/networks/solana/pools/multi/${batch.map(encodeURIComponent).join(",")}`,
+      { include: "base_token,quote_token,dex" },
+      600_000,
+    );
+    calls++;
+    const reply = response.parse(raw);
+    const lookup = new Map((reply.included ?? []).map((x) => [x.id, x.attributes]));
+    for (const row of reply.data) {
+      if (batch.includes(row.attributes.address)) pools.push(toPool(row, lookup));
+    }
+  }
+  return { pools, calls };
+}
+
+type Row = z.infer<typeof response>["data"][number];
+type Included = NonNullable<z.infer<typeof response>["included"]>[number]["attributes"];
+
+function toPool({ attributes: a, relationships: r }: Row, lookup: Map<string, Included>): CohortPool {
+  const base = lookup.get(r.base_token.data.id);
+  const image = base?.image_url;
+  return {
+    address: a.address,
+    name: a.name,
+    symbol: base?.symbol ?? a.name.split(" / ")[0],
+    tokenAddress: base?.address ?? r.base_token.data.id.replace(/^solana_/, ""),
+    imageUrl: image?.startsWith("https://") ? image : null,
+    dex: r.dex.data.id,
+    createdAt: a.pool_created_at,
+    reserveUsd: Number(a.reserve_in_usd ?? 0),
+    volume24hUsd: Number(a.volume_usd.h24 ?? 0),
+  };
+}
+
 /**
  * The sample is defined only by when a pool was created, never by how it is doing
  * now: every liquidity or volume filter on today's values would drop dead pools.
@@ -114,25 +161,14 @@ export async function discoverCohort(
       const { data, included = [] } = reply;
       const lookup = new Map(included.map((x) => [x.id, x.attributes]));
 
-      for (const { attributes: a, relationships: r } of data) {
+      for (const row of data) {
+        const { attributes: a, relationships: r } = row;
         const created = Date.parse(a.pool_created_at) / 1000;
         if (created < from || created >= to || seen.has(a.address)) continue;
-        const base = lookup.get(r.base_token.data.id);
         const quoteSymbol = lookup.get(r.quote_token.data.id)?.symbol ?? a.name.split(" / ")[1] ?? "";
         if (quote !== "any" && quoteSymbol.toUpperCase() !== quote) continue;
-        const image = base?.image_url;
         seen.add(a.address);
-        found.push({
-          address: a.address,
-          name: a.name,
-          symbol: base?.symbol ?? a.name.split(" / ")[0],
-          tokenAddress: base?.address ?? r.base_token.data.id.replace(/^solana_/, ""),
-          imageUrl: image?.startsWith("https://") ? image : null,
-          dex: r.dex.data.id,
-          createdAt: a.pool_created_at,
-          reserveUsd: Number(a.reserve_in_usd ?? 0),
-          volume24hUsd: Number(a.volume_usd.h24 ?? 0),
-        });
+        found.push(toPool(row, lookup));
       }
       if (data.length < PAGE_SIZE) break;
     }

@@ -40,7 +40,7 @@ export function AnchorPanel({ result }: { result: BacktestResult }) {
     try {
       const res = await fetch("/api/anchor", {
         method: "POST",
-        body: JSON.stringify({ memo: result.memo, token: result.anchorToken }),
+        body: JSON.stringify({ memo: result.memo, token: result.anchorToken, pools: result.poolList }),
       });
       const sent = await res.json();
       if (!res.ok) throw new Error(sent.error);
@@ -58,7 +58,7 @@ export function AnchorPanel({ result }: { result: BacktestResult }) {
     <section className="card wash p-5 md:p-9" aria-labelledby="anchor" style={{ ["--wash-a" as string]: "var(--glow-b)" }}>
       <h2 id="anchor" className="font-display text-4xl md:text-5xl">Anchor on <span className="accent">Solana</span></h2>
       <p className="mt-3 max-w-xl text-lg text-muted">
-        Writes this result&apos;s SHA-256 hash and settings to devnet as a memo. Anyone can re-run the settings and compare.
+        Writes this result&apos;s SHA-256 hash, settings and sampled pools to devnet as memos. Anyone can replay them and compare.
       </p>
       <p className="label mt-4">Result hash</p>
       <MorphingHash hash={result.hash} />
@@ -70,10 +70,10 @@ export function AnchorPanel({ result }: { result: BacktestResult }) {
           <button className="btn" onClick={() => setState({ step: "confirm" })}>Anchor on devnet</button>
         ) : state.step === "confirm" ? (
           <div>
-            <p className="text-base">This memo will be public on devnet:</p>
+            <p className="text-base">This memo, and the addresses of the {result.poolList.length} sampled pools, will be public on devnet:</p>
             <p className="num mt-3 break-all rounded-2xl border border-line bg-raise p-4 text-sm text-muted">{result.memo}</p>
             <div className="mt-3 flex flex-wrap gap-3">
-              <button className="btn btn-primary" onClick={anchor}>Write memo</button>
+              <button className="btn btn-primary" onClick={anchor}>Write to devnet</button>
               <button className="btn" onClick={() => setState({ step: "idle" })}>Cancel</button>
             </div>
           </div>

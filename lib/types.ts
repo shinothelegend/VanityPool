@@ -41,8 +41,12 @@ export type BacktestResult = {
   config: BacktestConfig;
   ranAt: string;
   hash: string;
-  /** Server signature over the memo, so only computed results can be anchored. */
+  /** Server signature over the memo and pool list, so only computed results can be anchored. */
   anchorToken: string | null;
+  /** Sampled pool addresses, sorted: written on chain so a re-run can replay them. */
+  poolList: string[];
+  /** True when the pools came from the on-chain record rather than a fresh sample. */
+  replayed: boolean;
   memo: string;
   full: Metrics;
   survivors: Omit<Metrics, "trades" | "equityCurve"> & { equityCurve: EquityPoint[] };

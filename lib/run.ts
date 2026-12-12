@@ -7,7 +7,8 @@ import { canonical, sha256 } from "./hash";
 import { formatMemo } from "./memo";
 import { fetchLastActiveDay, fetchWindow } from "./ohlcv";
 import type { BacktestEvent, BacktestResult, CohortPool, CohortTile, Grave } from "./types";
-import { discoverCohort } from "./universe";
+import { anchorPayload } from "./snapshot";
+import { discoverCohort, loadCohort } from "./universe";
 
 /** A pool holding less than this today counts as dead: a normal backtester would not find it. */
 export const DEAD_RESERVE_USD = 1_000;
@@ -40,19 +41,26 @@ export async function runBacktest(
   config: BacktestConfig,
   emit: (event: BacktestEvent) => void,
   signal?: AbortSignal,
+  /** Verifying an anchor: replay exactly these pools instead of sampling again. */
+  replay?: string[],
 ): Promise<BacktestResult> {
   const { universe, strategy } = config;
   const step = TIMEFRAMES[universe.timeframe].seconds;
   const throwIfAborted = () => signal?.throwIfAborted();
 
-  const cohort = await discoverCohort(universe, (done, total) => {
-    throwIfAborted();
-    emit({
-      type: "stage",
-      stage: "universe",
-      message: `Listing ${dexLabel(universe.dex)} pools born ${universe.date}: window ${done + 1} of ${total}`,
-    });
-  });
+  if (replay) {
+    emit({ type: "stage", stage: "universe", message: `Loading the ${replay.length} pools recorded on devnet` });
+  }
+  const cohort = replay
+    ? await loadCohort(replay)
+    : await discoverCohort(universe, (done, total) => {
+        throwIfAborted();
+        emit({
+          type: "stage",
+          stage: "universe",
+          message: `Listing ${dexLabel(universe.dex)} pools born ${universe.date}: window ${done + 1} of ${total}`,
+        });
+      });
   let apiCalls = cohort.calls;
   if (!cohort.pools.length) {
     throw new BacktestInputError(
@@ -139,11 +147,12 @@ export async function runBacktest(
 
   // The hash covers only what a later re-run must reproduce. Which pools are
   // dead "today" changes over time, so the survivor split is left out of it.
+  const poolList = loaded.map((x) => x.pool.address).sort();
   const hash = sha256(
     canonical({
       v: 1,
       config,
-      pools: loaded.map((x) => x.pool.address).sort(),
+      pools: poolList,
       trades: full.trades,
       equityCurve: full.equityCurve,
     }),
@@ -166,7 +175,9 @@ export async function runBacktest(
     ranAt: new Date().toISOString(),
     hash,
     memo,
-    anchorToken: signMemo(memo),
+    anchorToken: signMemo(anchorPayload(memo, poolList)),
+    poolList,
+    replayed: Boolean(replay),
     full,
     survivors,
     graveyard,

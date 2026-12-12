@@ -461,7 +461,7 @@ export function Landing() {
             {[
               ["Anchor", "The result hash and the settings go to Solana devnet as one memo."],
               ["Read back", "The app fetches the transaction and checks the stored memo against the result."],
-              ["Re-run and verify", "Run the stored settings again. The same hash means the same result."],
+              ["Re-run and verify", "Replay the recorded pools with the stored settings. The same hash means the same result."],
             ].map(([t, b], i) => (
               <li key={t} className="flex gap-4">
                 <span className="num mt-1 grid size-8 shrink-0 place-items-center rounded-full border border-line text-base text-amber">{i + 1}</span>

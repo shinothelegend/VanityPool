@@ -2,11 +2,17 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { verifyMemo } from "@/lib/anchor-token";
 import { limited } from "@/lib/rate-limit";
-import { explorerUrl, readAnchor, sendMemo, SolanaError } from "@/lib/solana";
+import { parseMemo } from "@/lib/memo";
+import { anchorPayload } from "@/lib/snapshot";
+import { explorerUrl, readAnchor, sendMemo, sendPoolList, SolanaError } from "@/lib/solana";
 
 export const maxDuration = 60;
 
-const body = z.object({ memo: z.string().max(566), token: z.string().max(128) });
+const body = z.object({
+  memo: z.string().max(566),
+  token: z.string().max(128),
+  pools: z.array(z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/)).min(1).max(150),
+});
 const signaturePattern = /^[1-9A-HJ-NP-Za-km-z]{64,90}$/;
 
 function failure(error: unknown) {
@@ -22,10 +28,13 @@ export async function POST(request: NextRequest) {
   const blocked = limited(request, "anchor", 6);
   if (blocked) return blocked;
   const parsed = body.safeParse(await request.json().catch(() => null));
-  if (!parsed.success || !verifyMemo(parsed.data.memo, parsed.data.token)) {
+  const fields = parsed.success ? parseMemo(parsed.data.memo) : null;
+  if (!parsed.success || !fields || !verifyMemo(anchorPayload(parsed.data.memo, parsed.data.pools), parsed.data.token)) {
     return Response.json({ error: "Only a result computed by this server can be anchored." }, { status: 403 });
   }
   try {
+    // Pool list first: a result memo never appears without the pools needed to check it.
+    await sendPoolList(fields.hash, parsed.data.pools);
     const sent = sentMemos.get(parsed.data.memo) ?? (await sendMemo(parsed.data.memo));
     sentMemos.set(parsed.data.memo, sent);
     const { signature, signer } = sent;

@@ -11,6 +11,7 @@ import {
 } from "@solana/web3.js";
 import bs58 from "bs58";
 import { parseMemo, type MemoFields } from "./memo";
+import { formatSnapshot, parseSnapshotPart } from "./snapshot";
 
 const MEMO_PROGRAM_ID = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
 /** Devnet only: this app has no way to point at mainnet. */
@@ -66,6 +67,8 @@ export async function sendMemo(memo: string): Promise<{ signature: string; signe
 
   const latest = await conn.getLatestBlockhash();
   const tx = new Transaction({ feePayer: payer.publicKey, ...latest }).add(
+    // The memo program's cost grows with the text, so a pool list needs more than the default budget.
+    ComputeBudgetProgram.setComputeUnitLimit({ units: 600_000 }),
     ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 5_000 }),
     new TransactionInstruction({
       programId: MEMO_PROGRAM_ID,
@@ -88,6 +91,52 @@ export type Anchor = {
   memo: string;
   fields: MemoFields;
 };
+
+const signedByUs = new Map<string, boolean>();
+
+/** Anyone can send a transaction that mentions our address, so check that we actually signed it. */
+async function isOurs(conn: Connection, signature: string, signer: string): Promise<boolean> {
+  const hit = signedByUs.get(signature);
+  if (hit !== undefined) return hit;
+  const tx = await conn.getParsedTransaction(signature, { maxSupportedTransactionVersion: 0, commitment: "confirmed" });
+  if (!tx) return false;
+  const ours = !tx.meta?.err && tx.transaction.message.accountKeys.some((k) => k.signer && k.pubkey.toBase58() === signer);
+  signedByUs.set(signature, ours);
+  return ours;
+}
+
+async function recentSignatures() {
+  const { publicKey } = keypair();
+  return connection()
+    .getSignaturesForAddress(publicKey, { limit: 1000 })
+    .catch((error: unknown) => {
+      throw new SolanaError(`The devnet RPC refused the request: ${rpcReason(error)}`);
+    });
+}
+
+/** The pool list recorded for a result hash, or null if none (or only part of one) is on chain. */
+export async function findPoolList(hash: string): Promise<string[] | null> {
+  const conn = connection();
+  const signer = keypair().publicKey.toBase58();
+  const parts = new Map<number, string[]>();
+  let total = 0;
+  for (const entry of await recentSignatures()) {
+    if (entry.err || !entry.memo?.includes(`VPL1|${hash}|`)) continue;
+    const part = parseSnapshotPart(entry.memo);
+    if (!part || parts.has(part.part) || !(await isOurs(conn, entry.signature, signer))) continue;
+    parts.set(part.part, part.pools);
+    total = part.total;
+    if (parts.size === total) break;
+  }
+  if (!total || parts.size !== total) return null;
+  return Array.from({ length: total }, (_, i) => parts.get(i + 1)!).flat();
+}
+
+/** Writes the pool list for a hash, unless it is already on chain. */
+export async function sendPoolList(hash: string, pools: string[]): Promise<void> {
+  if (await findPoolList(hash)) return;
+  for (const part of formatSnapshot(hash, pools)) await sendMemo(part);
+}
 
 const verified = new Map<string, Anchor>();
 
@@ -126,11 +175,7 @@ export async function readAnchor(signature: string): Promise<Anchor | null> {
 /** The chain is the database: recent anchors are our key's own transactions. */
 export async function listAnchors(limit = 12): Promise<{ signer: string; anchors: Anchor[] }> {
   const { publicKey } = keypair();
-  const signatures = await connection()
-    .getSignaturesForAddress(publicKey, { limit: 30 })
-    .catch((error: unknown) => {
-      throw new SolanaError(`The devnet RPC refused the request: ${rpcReason(error)}`);
-    });
+  const signatures = await recentSignatures();
   const anchors: Anchor[] = [];
   for (const entry of signatures) {
     if (anchors.length >= limit) break;

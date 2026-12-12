@@ -57,7 +57,7 @@ export function Runner({ id, config, expectedHash }: { id: string; config: Backt
 
     (async () => {
       setProgress(EMPTY);
-      const res = await fetch("/api/backtest", { method: "POST", body: JSON.stringify(config), signal: abort.signal });
+      const res = await fetch("/api/backtest", { method: "POST", body: JSON.stringify({ ...config, verify: expectedHash ?? undefined }), signal: abort.signal });
       if (!res.ok || !res.body) throw new Error((await res.json()).error);
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
       let buffer = "";
@@ -79,7 +79,7 @@ export function Runner({ id, config, expectedHash }: { id: string; config: Backt
     });
 
     return () => abort.abort();
-  }, [config, attempt]);
+  }, [config, expectedHash, attempt]);
 
   const { result, error, tiles, total, message } = progress;
   const rerun = () => setAttempt((a) => a + 1);
@@ -93,7 +93,7 @@ export function Runner({ id, config, expectedHash }: { id: string; config: Backt
         ? null
         : verified
           ? "Verified. This re-run gives the same hash that was written to devnet."
-          : "The hash differs from the anchored one, so CoinGecko's history has changed since.",
+          : "The hash differs from the anchored one. The note above says why.",
     error || verified === false ? "uneasy" : "happy",
   );
 
@@ -113,8 +113,12 @@ export function Runner({ id, config, expectedHash }: { id: string; config: Backt
           <Dex mood={result.hash === expectedHash ? "happy" : "uneasy"} size={56} />
           <span>
             {result.hash === expectedHash
-              ? "Verified: this re-run produces the same hash that was anchored on devnet."
-              : "This re-run does not match the anchored hash. The pool listing or candle history may have changed since."}
+              ? result.replayed
+                ? `Verified: replaying the ${result.poolList.length} pools recorded on devnet produces the anchored hash.`
+                : "Verified: this re-run produces the same hash that was anchored on devnet."
+              : result.replayed
+                ? "The recorded pools were replayed, but the hash differs: CoinGecko's history for them has changed since."
+                : "No pool list is recorded for this anchor, so the pools were sampled again and CoinGecko's listing has changed."}
           </span>
         </p>
       )}
