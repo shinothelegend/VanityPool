@@ -26,8 +26,8 @@ export async function POST(request: Request) {
         if (!abort.signal.aborted) controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
       };
       try {
-        // If the chain cannot be read, or the anchor predates pool lists, sample afresh and say so.
-        const replay = verify ? await findPoolList(verify).catch(() => null) : null;
+        // Null means no list is on chain, so sample afresh and say so. A failed read stops the run instead.
+        const replay = verify ? await findPoolList(verify) : null;
         const signal = AbortSignal.any([abort.signal, request.signal]);
         const result = await runBacktest(parsed.data, emit, signal, replay ?? undefined);
         emit({ type: "result", result });

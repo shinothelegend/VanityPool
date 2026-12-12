@@ -99,7 +99,8 @@ async function isOurs(conn: Connection, signature: string, signer: string): Prom
   const hit = signedByUs.get(signature);
   if (hit !== undefined) return hit;
   const tx = await conn.getParsedTransaction(signature, { maxSupportedTransactionVersion: 0, commitment: "confirmed" });
-  if (!tx) return false;
+  // The node listed this signature, so failing to return it is a failed read, not someone else's memo.
+  if (!tx) throw new SolanaError("A devnet record is not readable yet.");
   const ours = !tx.meta?.err && tx.transaction.message.accountKeys.some((k) => k.signer && k.pubkey.toBase58() === signer);
   signedByUs.set(signature, ours);
   return ours;
@@ -114,8 +115,7 @@ async function recentSignatures() {
     });
 }
 
-/** The pool list recorded for a result hash, or null if none (or only part of one) is on chain. */
-export async function findPoolList(hash: string): Promise<string[] | null> {
+async function readPoolList(hash: string): Promise<string[] | null> {
   const conn = connection();
   const signer = keypair().publicKey.toBase58();
   const parts = new Map<number, string[]>();
@@ -130,6 +130,31 @@ export async function findPoolList(hash: string): Promise<string[] | null> {
   }
   if (!total || parts.size !== total) return null;
   return Array.from({ length: total }, (_, i) => parts.get(i + 1)!).flat();
+}
+
+const poolLists = new Map<string, string[]>();
+const READ_ATTEMPTS = 3;
+
+/**
+ * The pool list recorded for a result hash, or null if none (or only part of one) is on chain.
+ * A failed read throws instead, so it is never mistaken for "no list" and sampled around.
+ */
+export async function findPoolList(hash: string): Promise<string[] | null> {
+  const known = poolLists.get(hash);
+  if (known) return known;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const pools = await readPoolList(hash);
+      if (pools) poolLists.set(hash, pools);
+      return pools;
+    } catch (error) {
+      console.error(`Pool list read ${attempt} of ${READ_ATTEMPTS} failed: ${rpcReason(error)}`);
+      if (attempt === READ_ATTEMPTS) {
+        throw new SolanaError("Could not read the recorded pool list from devnet. Try again in a minute.");
+      }
+      await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
+    }
+  }
 }
 
 /** Writes the pool list for a hash, unless it is already on chain. */

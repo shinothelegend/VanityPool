@@ -80,7 +80,7 @@ A run of 100 pools takes about 115 requests. Requests are spaced to stay under 5
 - The app then **reads the transaction back** and checks that the stored memo matches.
 - The **Anchored** page has no database. It lists the anchor key's own transactions from chain.
 - **Re-run and verify** reads the pool list back from chain, replays the stored settings on exactly those pools, and
-  compares the new hash with the anchored one.
+  compares the new hash with the anchored one. If devnet cannot be read, the run stops and says so.
 
 The server only signs memos it computed itself (the run returns an HMAC over the memo and pool list, which the anchor route checks), refuses any RPC that
 is not devnet, and never touches mainnet.
