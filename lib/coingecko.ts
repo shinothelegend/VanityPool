@@ -6,6 +6,12 @@ const SPACING_MS = 150;
 const MAX_ENTRIES = 600;
 const RETRIES = 3;
 
+/**
+ * Pool-age filters count back from now, so two hours later another time window asks for the very same URL.
+ * Next's data cache serves an expired reply once while it refreshes, which would hand that window the wrong pools.
+ */
+const AGE_RELATIVE = /[?&]pool_created_hour_/;
+
 const cache = new Map<string, { expires: number; body: unknown }>();
 const inflight = new Map<string, Promise<unknown>>();
 let nextSlot = 0;
@@ -37,7 +43,9 @@ async function request(url: string, ttlMs: number): Promise<unknown> {
     await throttle();
     const res = await fetch(url, {
       headers: { "x-cg-pro-api-key": key },
-      next: { revalidate: Math.ceil(ttlMs / 1000) },
+      ...(AGE_RELATIVE.test(url)
+        ? { cache: "no-store" as const }
+        : { next: { revalidate: Math.ceil(ttlMs / 1000) } }),
     });
     if (res.ok) return res.json();
     if ((res.status === 429 || res.status >= 500) && attempt < RETRIES) {
